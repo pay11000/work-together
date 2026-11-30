@@ -618,6 +618,7 @@ html:not([data-theme=light]) .sum-red{background:#4a2420;color:#ff9b8e}
 html:not([data-theme=light]) .sum-urg .rec.up-task{background:#3a2422}
 html:not([data-theme=light]) .shun-add.think{color:#a9b8d8}
 }
+.fc-opt.fc-proj span small{display:block;font-size:12px;color:var(--sub);font-weight:400}
 </style>
 </head>
 <body>
@@ -1356,21 +1357,31 @@ function nudgeHTML(){
 }
 // ---- 今日重點 ----
 function todayKey(){ return workDateKey(Date.now(),userCut(me.id)); }
-function focusIds(){ const f=prof(me.id)?.focus; return f && f.d===todayKey() ? (f.ids||[]).filter(id=>taskOf(id)) : []; }
+// 今日重點可以是子任務，也可以是整個專案（id 寫成 p:專案id；專案「今天推進了」記在 pd）
+function focusRaw(){ const f=prof(me.id)?.focus; return f && f.d===todayKey() ? f : null; }
+function focusItems(){ const f=focusRaw(); if(!f) return []; const pd=new Set(f.pd||[]);
+  return (f.ids||[]).map(id=>{ if(String(id).startsWith('p:')){ const p=projOf(id.slice(2)); if(!p||p.archived) return null; return {k:id,pid:p.id,tid:null,title:p.name,sub:'整個專案',done:pd.has(p.id)}; }
+    const t=taskOf(id); if(!t) return null; return {k:id,pid:t.project_id,tid:t.id,title:t.title,sub:projName(t.project_id),done:myChecked(t)}; }).filter(Boolean); }
+function focusIds(){ return focusItems().filter(x=>x.tid).map(x=>x.tid); }
+function myFocusProjects(){ return st.projects.filter(p=>!p.archived && isMine(p)); }
+async function saveFocus(f){ const p=prof(me.id); if(p) p.focus=f; const r=await W({t:'profiles',k:'update',row:{focus:f},m:{id:me.id}}); if(r.error) toast(friendlyErr(r.error)); }
+async function setProjFocusDone(pid,on){ const f={...(focusRaw()||{d:todayKey(),ids:[]})}; const pd=new Set(f.pd||[]); on?pd.add(pid):pd.delete(pid); f.pd=[...pd]; await saveFocus(f); renderHome(); if(on) checkSayDo(); }
 function myOpenTasks(){ return st.tasks.filter(t=>{ const p=projOf(t.project_id); return p && !p.archived && isMine(p) && canCheck(t) && !myChecked(t); })
   .sort((a,b)=>(+taskDue(a)||9e15)-(+taskDue(b)||9e15)); }
 function openFocusModal(){
-  const cur=new Set(focusIds()), ts=myOpenTasks();
+  const cur=new Set((focusRaw()?.ids)||[]), ts=myOpenTasks();
   const groups={}; ts.forEach(t=>{ (groups[t.project_id]=groups[t.project_id]||[]).push(t); });
-  modal(`<h3>今日重點</h3><p class="hint">選今天想推進的事，幾件都可以</p>
-    <div class="fc-pick">${Object.keys(groups).map(pid=>`<div class="lbl-s" style="margin-top:10px">${esc(projName(pid))}</div>
-      ${groups[pid].map(t=>`<label class="fc-opt"><input type="checkbox" value="${t.id}" ${cur.has(t.id)?'checked':''}><span>${esc(t.title)}</span>${dueBadge(taskDue(t))}</label>`).join('')}`).join('')||'<div class="empty">沒有待完成的任務</div>'}</div>
+  const ps=myFocusProjects().sort((a,b)=>(groups[b.id]?1:0)-(groups[a.id]?1:0));
+  modal(`<h3>今日重點</h3><p class="hint">選今天想推進的事，幾件都可以。可以選子任務，也可以直接選整個專案。</p>
+    <div class="fc-pick">${ps.map(p=>`<div class="lbl-s" style="margin-top:10px">${esc(p.name)}</div>
+      <label class="fc-opt fc-proj"><input type="checkbox" value="p:${p.id}" ${cur.has('p:'+p.id)?'checked':''}><span>📁 整個專案<small>不指定子任務，今天有推進就好</small></span></label>
+      ${(groups[p.id]||[]).map(t=>`<label class="fc-opt"><input type="checkbox" value="${t.id}" ${cur.has(t.id)?'checked':''}><span>${esc(t.title)}</span>${dueBadge(taskDue(t))}</label>`).join('')}`).join('')||'<div class="empty">還沒有專案，先到「專案」新增一個</div>'}</div>
     <div class="actions"><button class="btn ghost" id="fcX">取消</button><button class="btn" id="fcS">確定</button></div>`,(el,close)=>{
     const boxes=[...el.querySelectorAll('.fc-opt input')];
     el.querySelector('#fcX').onclick=close;
     el.querySelector('#fcS').onclick=async()=>{ const ids=boxes.filter(x=>x.checked).map(x=>x.value);
-      const {error}=await sb.from('profiles').update({focus:{d:todayKey(),ids}}).eq('id',me.id); if(error) return toast('儲存失敗');
-      await loadProfiles(); close(); render(); if(ids.length) toast(`今天的 ${ids.length} 個重點，加油 💪`); checkSayDo(); };
+      const old=focusRaw(), pd=((old&&old.pd)||[]).filter(pid=>ids.includes('p:'+pid));
+      await saveFocus({d:todayKey(),ids,pd}); close(); render(); if(ids.length) toast(`今天的 ${ids.length} 個重點，加油 💪`); checkSayDo(); };
   });
 }
 // ===================== v17：今天頁 =====================
@@ -1398,18 +1409,18 @@ function presHTML(){
 function doneTodayTasks(){ const k=todayKey(); return st.taskDone.filter(d=>d.user_id===me.id && d.done_at && workDateKey(d.done_at,userCut(me.id))===k)
   .sort((a,b)=>new Date(a.done_at)-new Date(b.done_at)).map(d=>taskOf(d.task_id)).filter(Boolean); }
 function trayHTML(){
-  const ds=doneTodayTasks(); if(!ds.length) return '';
+  const ds=doneTodayTasks(), pj=focusItems().filter(x=>!x.tid && x.done); if(!ds.length && !pj.length) return '';
   return `<div class="tray" id="tray"><div class="hd"><span>✓ 今天完成的</span><span>${st.trayOpen?'收起 ▴':'展開 ▾'}</span></div>
-    ${st.trayOpen?ds.map(t=>`<div class="tr"><div>✓ ${esc(t.title)}<br><span>${esc(projName(t.project_id))}</span></div><a href="#" data-undo="${t.id}">復原</a></div>`).join('')
-      :ds.map(t=>`<span class="pill ${st.newDone===t.id?'new':''}">✓ ${esc(t.title)}</span>`).join('')}</div>`;
+    ${st.trayOpen?ds.map(t=>`<div class="tr"><div>✓ ${esc(t.title)}<br><span>${esc(projName(t.project_id))}</span></div><a href="#" data-undo="${t.id}">復原</a></div>`).join('')+pj.map(x=>`<div class="tr"><div>✓ 📁 ${esc(x.title)}<br><span>今天推進了</span></div><a href="#" data-undop="${x.pid}">復原</a></div>`).join('')
+      :ds.map(t=>`<span class="pill ${st.newDone===t.id?'new':''}">✓ ${esc(t.title)}</span>`).join('')+pj.map(x=>`<span class="pill ${st.newDone===x.k?'new':''}">✓ 📁 ${esc(x.title)}</span>`).join('')}</div>`;
 }
 function todayCardHTML(excl){
-  const ids=focusIds().filter(id=>!myChecked(taskOf(id))), rc=recentCombos(excl);
-  const rows=ids.map(id=>{ const t=taskOf(id); return `<div class="fi" data-fi="${t.id}"><span class="sweep"></span><button class="ck" data-fck="${t.id}" aria-label="完成">${ckSVG()}</button><div class="nm"><b>${esc(t.title)}</b><small>${esc(projName(t.project_id))}</small></div>${playBtn(`data-go="${t.project_id}|${t.id}"`)}</div>`; }).join('');
-  const hasAny=focusIds().length;
-  return `<div class="card td-card"><div class="td-head"><h2>今日重點</h2>${myOpenTasks().length?`<a href="#" class="lnk" id="editFocus">${hasAny?'調整':''}</a>`:''}</div>
+  const items=focusItems(), ids=items.filter(x=>!x.done), rc=recentCombos(excl), canPick=myFocusProjects().length>0;
+  const rows=ids.map(x=>`<div class="fi" data-fi="${x.k}"><span class="sweep"></span><button class="ck" data-fck="${x.k}" aria-label="${x.tid?'完成':'今天推進了'}">${ckSVG()}</button><div class="nm"><b>${x.tid?'':'📁 '}${esc(x.title)}</b><small>${esc(x.sub)}</small></div>${playBtn(`data-go="${x.pid}|${x.tid||''}"`)}</div>`).join('');
+  const hasAny=items.length;
+  return `<div class="card td-card"><div class="td-head"><h2>今日重點</h2>${canPick?`<a href="#" class="lnk" id="editFocus">${hasAny?'調整':''}</a>`:''}</div>
     ${rows}
-    ${!hasAny?(myOpenTasks().length?`<button class="btn ghost" id="pickFocus" style="width:100%;margin:4px 0 2px">＋ 選今天的重點</button>`:''):(!ids.length?`<div class="hint" style="margin:4px 0 0">今天的重點都完成了，剩下的時間都是加分 ✨</div>`:'')}
+    ${!hasAny?(canPick?`<button class="btn ghost" id="pickFocus" style="width:100%;margin:4px 0 2px">＋ 選今天的重點</button>`:''):(!ids.length?`<div class="hint" style="margin:4px 0 0">今天的重點都完成了，剩下的時間都是加分 ✨</div>`:'')}
     ${trayHTML()}
     <div class="lab">${rc.length?'最近做的':'開始工作'}</div>
     <div class="rcs">${rc.map((c,i)=>`<button data-rc="${i}">${esc(comboText(c.pid,c.tid))}</button>`).join('')}<button class="o" id="rcOther">${rc.length?'其他…':'選要做的…'}</button></div>
@@ -1476,7 +1487,7 @@ function bindHome(){
   const on=(id,fn)=>{ const e=$('#'+id); if(e) e.onclick=fn; };
   on('goCheer',()=>{ st.freshIds=null; st.wSent=null; st.tab='cheer'; render(); });
   on('rvHide',()=>{ hideReview(); render(); });
-  on('rvGo',()=>{ hideReview(); render(); if(myOpenTasks().length) openFocusModal(); });
+  on('rvGo',()=>{ hideReview(); render(); if(myFocusProjects().length) openFocusModal(); });
   const j=$('#joinBtn'); if(j) j.onclick=()=>openTogether(j.dataset.u);
   on('pickFocus',openFocusModal);
   const ef=$('#editFocus'); if(ef) ef.onclick=e=>{ e.preventDefault(); openFocusModal(); };
@@ -1490,7 +1501,7 @@ function bindHome(){
   on('rcOther',()=>openPicker((p,t)=>goWork(p,t)));
   const as=$('#addSess'); if(as) as.onclick=e=>{ e.preventDefault(); openSessionModal(null); };
   document.querySelectorAll('[data-fck]').forEach(b=>b.onclick=()=>checkA(b));
-  const tr=$('#tray'); if(tr) tr.onclick=e=>{ const u=e.target.closest('[data-undo]'); if(u){ e.preventDefault(); e.stopPropagation(); toggleTask(taskOf(u.dataset.undo),false,{quiet:true}); return; } st.trayOpen=!st.trayOpen; renderHome(); };
+  const tr=$('#tray'); if(tr) tr.onclick=e=>{ const up=e.target.closest('[data-undop]'); if(up){ e.preventDefault(); e.stopPropagation(); setProjFocusDone(up.dataset.undop,false); return; } const u=e.target.closest('[data-undo]'); if(u){ e.preventDefault(); e.stopPropagation(); toggleTask(taskOf(u.dataset.undo),false,{quiet:true}); return; } st.trayOpen=!st.trayOpen; renderHome(); };
   // 工作中
   on('stopBtn',()=>{ $('#stopBtn').disabled=true; stopWork(false); });
   on('pauseBtn',()=>{ $('#pauseBtn').disabled=true; const r=prun(); if(r&&r.phase==='focus') pomoBreak(); else stopWork(true); });
@@ -1504,14 +1515,14 @@ function bindHome(){
 }
 // 打勾：勾勾畫出來＋整列染色 → 直接彈進「今天完成的」
 function checkA(b){
-  const row=b.closest('.fi'), t=taskOf(b.dataset.fck); if(!t||row.dataset.done) return; row.dataset.done=1;
+  const k=b.dataset.fck, isP=String(k).startsWith('p:'), row=b.closest('.fi'), t=isP?null:taskOf(k); if((!t&&!isP)||row.dataset.done) return; row.dataset.done=1;
   b.classList.add('pop'); row.classList.add('doneA');
   const cols=[cssColor('var(--accent)'),'#f2b632','#e07a5f','#6c7bd9','#d6589f'];
   for(let i=0;i<10;i++){ const d=document.createElement('span'); d.className='burst'; const a=Math.PI*2*i/10, r=22+Math.random()*10;
     d.style.setProperty('--dx',Math.cos(a)*r+'px'); d.style.setProperty('--dy',Math.sin(a)*r+'px'); d.style.background=cols[i%5]; b.appendChild(d); setTimeout(()=>d.remove(),700); }
   if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){}
   setTimeout(()=>{ row.classList.add('gone'); },480);
-  setTimeout(()=>{ st.newDone=t.id; toggleTask(t,true,{quiet:true}); },700);
+  setTimeout(()=>{ if(isP){ st.newDone=k; setProjFocusDone(k.slice(2),true); return; } st.newDone=t.id; toggleTask(t,true,{quiet:true}); },700);
 }
 // ✨Together✨：一起開工，做什麼自己選
 function openTogether(u){
@@ -1519,7 +1530,7 @@ function openTogether(u){
   const pj=projOf(o.project_id), t=taskOf(o.task_id), same=pj && isMine(pj) ? {pid:pj.id, tid:(t&&canCheck(t)&&!myChecked(t))?t.id:null} : null;
   const opts=[]; const seen=new Set(); const add=(pid,tid,why)=>{ const k=(pid||'')+'|'+(tid||''); if(seen.has(k)) return; seen.add(k); opts.push({pid,tid,why}); };
   if(same) add(same.pid,same.tid,`跟 ${nameOf(u)} 做同一件`);
-  focusIds().map(taskOf).filter(x=>x&&!myChecked(x)).forEach(x=>add(x.project_id,x.id,'我的今日重點'));
+  focusItems().filter(x=>!x.done).forEach(x=>add(x.pid,x.tid,'我的今日重點'));
   recentCombos().forEach(c=>add(c.pid,c.tid,'我最近做的'));
   const list=opts.slice(0,5);
   modal(`<h3 style="margin:0 0 2px">✨ 一起開工！</h3><div class="hint" style="margin:0 0 10px">${esc(nameOf(u))} 正在做「${esc(comboText(o.project_id,o.task_id))}」。你想做什麼？</div>
@@ -1633,8 +1644,8 @@ function openPicker(onPick, title){
 function nextSuggestions(o){
   const out=[], seen=new Set([(o.project_id||'')+'|'+(o.task_id||'')]);
   const add=(pid,tid,why)=>{ const k=(pid||'')+'|'+(tid||''); if(seen.has(k)) return; seen.add(k); out.push({pid,tid,why}); };
-  const left=focusIds().map(taskOf).filter(t=>t && !myChecked(t));
-  left.forEach(t=>add(t.project_id,t.id,`今日重點・還剩 ${left.length} 件`));
+  const left=focusItems().filter(x=>!x.done);
+  left.forEach(x=>add(x.pid,x.tid,`今日重點・還剩 ${left.length} 件`));
   const cur=taskOf(o.task_id);
   if(cur){ const sib=st.tasks.filter(t=>t.project_id===cur.project_id && t.id!==cur.id && !myChecked(t) && canCheck(t)).sort((a,b)=>orderKey(a)-orderKey(b));
     const nx=sib.find(t=>orderKey(t)>orderKey(cur))||sib[0]; if(nx) add(nx.project_id,nx.id,`${projName(nx.project_id)} 的下一個子任務`); }
@@ -1728,7 +1739,7 @@ function achShowNext(){ if(!achQ.length) return; const [kind,m]=achQ[0];
   setTimeout(()=>{ celebrate(''); $('#toast').classList.remove('show');
     modal(`<div class="ms"><span class="medal">${e}</span><h3>${kind==='project_done'?esc(m.name)+' 完成！':t}</h3>${lines.map(l=>`<p>${l}</p>`).join('')}${share}<button class="btn big" id="msOk" style="margin-top:12px">好</button></div>`,(el,close)=>{ el.querySelector('#msOk').onclick=()=>{ close(); achQ.shift(); achShowNext(); }; }); },450);
 }
-function checkSayDo(){ const ids=focusIds(); if(ids.length && ids.every(id=>myChecked(taskOf(id)))) achieve('say_do',todayKey(),{n:ids.length}); }
+function checkSayDo(){ const it=focusItems(); if(it.length && it.every(x=>x.done)) achieve('say_do',todayKey(),{n:it.length}); }
 // ---- 專案完成（收進「已完成」）／重新開啟 ----
 function isProjDone(p){ return !!(p && p.archived && p.done_at); }
 function finishProject(p){ if(!p) return;
@@ -2883,7 +2894,7 @@ function renderMe(){
   }));
   on('goRem',openRemindHoursModal);
   on('goPomo',()=>{ st.meView='pomo'; render(); window.scrollTo(0,0); });
-  on('goAbout',()=>modal(`<h3>關於 Work Together</h3><p class="hint" style="font-size:14px">版本 v18.5（2026/11）<br>兩個人一起工作、互相加油的小工具。</p>
+  on('goAbout',()=>modal(`<h3>關於 Work Together</h3><p class="hint" style="font-size:14px">版本 v18.6（2026/11）<br>兩個人一起工作、互相加油的小工具。</p>
     <p class="hint" style="font-size:13px">提醒音效「小段旋律」「連續長音」使用 FluidR3_GM 音色庫的樂器錄音（Frank Wen 製作），經 gleitz/midi-js-soundfonts 轉成網頁可用的格式。</p><div class="actions"><button class="btn" id="abX">知道了</button></div>`,(el,close)=>{ el.querySelector('#abX').onclick=close; }));
   on('goTheme',()=>{ const cur=themeMode();
     modal(`<h3>外觀</h3><div class="pm-grid" style="grid-template-columns:repeat(3,1fr)">${[['auto','🔄 跟隨手機'],['light','☀️ 淺色'],['dark','🌙 深色']].map(([k,l])=>`<button class="dq-b ${k===cur?'on':''}" data-th="${k}" style="padding:12px 6px">${l}</button>`).join('')}</div>
