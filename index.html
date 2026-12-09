@@ -2796,7 +2796,7 @@ function renderProjectDetail(){
       <div class="proj-head"><span class="proj-name" style="font-size:18px">${esc(p.name)}${isProjDone(p)?` <span class="tag gray">🏁 ${fmtDM(new Date(p.done_at))} 完成</span>`:p.archived?' <span class="tag gray">已封存</span>':''}</span></div>
       <div class="kv"><span>負責人</span><span>${projAssignees(p).length?chipsFor(projPeople(p)):'兩人共用'}</span></div>
       <div class="kv"><span>期限</span><span>${dl?(p.archived?fmtFullM(dl):`${fmtFullM(dl)}<br>${dueBadge(dl)} <a href="#" id="remP" class="lnk">⏰ 提醒我</a>`):'未設定'}</span></div>
-      <div class="kv tap" data-tm="p:${p.id}"><span>累計投入</span><span>${projPeople(p).map(u=>`${esc(nameOf(u))} ${zhShort(sumMs(st.sessions.filter(s=>s.user_id===u&&s.project_id===p.id),ALL_TIME))}`).join('・')} <span class="lnk">明細 ›</span></span></div>
+      <div class="kv tap" data-tm="p:${p.id}"><span>累計投入</span><span>${(()=>{ const ms=tmPool().filter(x=>x.project_id===p.id).reduce((t,x)=>t+weightedDur(x),0); return ms?`<span class="tm-chip">${CLOCK_SVG}${hm(ms)}</span>`:'<span class="hint" style="margin:0">還沒有紀錄</span>'; })()}</span></div>
       <div class="kv tap" id="pCat"><span>我的分類</span><span>${catChip(p.id)||'<span class="hint" style="margin:0">未分類</span>'} <span class="lnk">${catOf(p.id)?'更改':'設定'} ›</span></span></div>
       <div class="kv"><span>我的計時設定</span><span>${ov?'本專案自訂':'跟隨我的預設'} <a href="#" id="cutP" class="lnk">修改</a></span></div>
       <div class="hint" style="margin-top:0">${cutText(myCut)}</div>
@@ -3105,7 +3105,7 @@ function renderMe(){
   }));
   on('goRem',openRemindHoursModal);
   on('goPomo',()=>{ st.meView='pomo'; render(); window.scrollTo(0,0); });
-  on('goAbout',()=>modal(`<h3>關於 Work Together</h3><p class="hint" style="font-size:14px">版本 v19.1（2026/12）<br>兩個人一起工作、互相加油的小工具。</p>
+  on('goAbout',()=>modal(`<h3>關於 Work Together</h3><p class="hint" style="font-size:14px">版本 v19.2（2026/12）<br>兩個人一起工作、互相加油的小工具。</p>
     <p class="hint" style="font-size:13px">提醒音效「小段旋律」「連續長音」使用 FluidR3_GM 音色庫的樂器錄音（Frank Wen 製作），經 gleitz/midi-js-soundfonts 轉成網頁可用的格式。</p><div class="actions"><button class="btn" id="abX">知道了</button></div>`,(el,close)=>{ el.querySelector('#abX').onclick=close; }));
   on('goTheme',()=>{ const cur=themeMode();
     modal(`<h3>外觀</h3><div class="pm-grid" style="grid-template-columns:repeat(3,1fr)">${[['auto','🔄 跟隨手機'],['light','☀️ 淺色'],['dark','🌙 深色']].map(([k,l])=>`<button class="dq-b ${k===cur?'on':''}" data-th="${k}" style="padding:12px 6px">${l}</button>`).join('')}</div>
