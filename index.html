@@ -619,6 +619,41 @@ html:not([data-theme=light]) .sum-urg .rec.up-task{background:#3a2422}
 html:not([data-theme=light]) .shun-add.think{color:#a9b8d8}
 }
 .fc-opt.fc-proj span small{display:block;font-size:12px;color:var(--sub);font-weight:400}
+
+/* ===== v19 時間紀錄／分布／分類 ===== */
+.tm-chip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:1px 8px;font-size:12.5px;font-family:inherit;cursor:pointer;margin-left:4px;vertical-align:middle;font-variant-numeric:tabular-nums}
+.tm-chip:active{background:var(--accent-soft);color:var(--accent)}
+.cat-chip{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);vertical-align:middle;line-height:20px}
+.cat-dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
+.mini-seg{display:inline-flex;background:var(--track);border-radius:10px;padding:3px;gap:2px}.mini-seg button{border:0;background:transparent;padding:5px 12px;border-radius:8px;font-family:inherit;font-size:13.5px;color:var(--sub);cursor:pointer}
+.mini-seg button.on{background:var(--card);color:var(--text);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.td-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.td-tot{font-size:30px;font-weight:800;margin:10px 0 2px}.td-tot small{font-size:13.5px;color:var(--sub);font-weight:400;margin-left:8px}
+.td-per{display:flex;flex-wrap:wrap;gap:12px;font-size:13.5px;color:var(--sub)}.td-per i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.td-sub{padding:6px 0}.td-sub.tap{cursor:pointer}.td-st{display:flex;justify-content:space-between;gap:8px;font-size:14px}.td-st b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.td-bar{height:6px;background:var(--track);border-radius:4px;margin-top:4px;overflow:hidden}.td-bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.td-day{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);font-weight:700;padding:10px 0 4px;border-bottom:1px solid var(--line)}
+.td-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}.td-row .main{flex:1;min-width:0}.td-row .meta{font-size:12.5px;color:var(--sub)}
+.td-row b{font-variant-numeric:tabular-nums;white-space:nowrap}.td-tk{color:var(--sub)}
+.dv-seg{margin-bottom:10px}
+.dv-nav{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.dv-nav b{font-size:15.5px}.dv-nav .btn{min-width:44px;font-size:18px}
+.dv-tg{justify-content:space-between;margin:0 0 10px;gap:8px;flex-wrap:wrap}
+.dv-tot{font-size:30px;font-weight:800}.dv-tot small{font-size:13.5px;color:var(--sub);font-weight:400;margin-left:8px}
+.dv-bar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 4px;gap:2px}.dv-bar i{display:block;min-width:3px}.dv-bar.sm{height:10px;margin:8px 0 6px}
+.dv-cols{display:flex;align-items:flex-end;gap:6px;margin:14px 0 4px}.dv-cols>div{flex:1;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
+.dv-cols small{font-size:10.5px;color:var(--sub);height:14px;white-space:nowrap}.dv-cols span{font-size:11px;color:var(--sub);margin-top:4px;line-height:1.25}
+.dv-stk{display:flex;flex-direction:column-reverse;border-radius:5px 5px 2px 2px;overflow:hidden;gap:1px}.dv-stk i{display:block;min-height:2px}
+.dv-cols.mon{gap:2px}.dv-cols.mon span{font-size:10px;height:12px}
+.dv-list{margin-top:10px}.dv-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.dv-row .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.dv-row .nm{flex:1;min-width:0;font-weight:600}.dv-row .pc{color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}.dv-row b{font-variant-numeric:tabular-nums;min-width:58px;text-align:right}.dv-row .chev{color:var(--sub);width:12px}
+.dv-subs{background:var(--bg);border-radius:12px;padding:4px 12px;margin:0 0 8px}.dv-sub{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:14px;border-bottom:1px solid var(--line)}.dv-sub:last-child{border-bottom:0}.dv-sub.tap{cursor:pointer}
+.dm{background:var(--bg);border-radius:14px;padding:8px 12px 6px;margin-top:10px;text-align:left}.dm.tap{cursor:pointer}
+.dm-r{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:3px 0}.dm-r .dot{width:9px;height:9px;border-radius:50%;flex:none}.dm-r .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dm-r b{font-variant-numeric:tabular-nums}.dm-r.more{color:var(--sub);font-size:12.5px}
+.ce-pal{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0}.ce-c{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}.ce-c.on{border-color:var(--text)}
+.ce-ps{max-height:260px;overflow:auto}.ce-ps small{display:block;font-size:12px;color:var(--sub)}
+.cp-list{display:flex;flex-direction:column;gap:8px}.cp-o{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;font-size:15.5px;font-family:inherit;color:var(--text);cursor:pointer;text-align:left}
+.cp-o.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.kv.tap{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1226,9 +1261,11 @@ function openDaySummary(key,yesterday){
   modal(`<div class="ds"><div style="font-size:44px">${yesterday?'☀️':'🌙'}</div><h3>${yesterday?'昨天的你':'今天辛苦了'}</h3><div class="hint" style="margin:0 0 14px">${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）的小結</div>
     <div class="ds-g">${cell('專注',zhShort(D.ms))}${cell('番茄',`${pcfg().start} × ${D.tom}`)}${cell('完成',D.done.length+' 件')}${ps.length?cell('和'+esc(ps.map(nameOf).join('、'))+'一起',zhShort(D.tog)):cell('有工作的時段',st.sessions.filter(s=>s.user_id===me.id&&overlapMs(s,D.per)>0&&!s.split_of).length+' 段')}</div>
     ${D.sd?'<div class="ds-sd">🏅 說到做到</div>':''}
+    ${distMiniHTML(D.per,4)}
     ${D.done.length?`<div class="ds-l">${D.done.slice(0,8).map(t=>'✓ '+esc(t.title)).join('・')}</div>`:''}
     <div class="row" style="gap:8px;margin-top:16px"><button class="btn ghost" id="dsImg" style="flex:1">存成圖片</button><button class="btn" id="dsOk" style="flex:1">${yesterday?'好，今天也加油':'好，明天見'}</button></div></div>`,(el,close)=>{
-    el.querySelector('#dsOk').onclick=close; el.querySelector('#dsImg').onclick=()=>saveDayImage(D,yesterday); });
+    el.querySelector('#dsOk').onclick=close; el.querySelector('#dsImg').onclick=()=>saveDayImage(D,yesterday);
+    const dm=el.querySelector('.dm'); if(dm){ dm.classList.add('tap'); dm.title='看時間分布'; dm.onclick=()=>{ close(); const off=Math.round((+D.per.start-+periodOf('day',Date.now(),0,userCut(me.id)).start)/86400000); goDist('day',off); }; } });
 }
 function saveDayImage(D,y){ const c=document.createElement('canvas'), W2=720, H2=900; c.width=W2; c.height=H2; const g=c.getContext('2d');
   const acc=cssColor('var(--accent)'); g.fillStyle='#f6f7f9'; g.fillRect(0,0,W2,H2); g.fillStyle='#fff'; g.beginPath(); g.roundRect(40,40,W2-80,H2-80,36); g.fill();
@@ -1269,6 +1306,168 @@ function usTabHTML(){ const h=togetherAll()/3600000, next=US_STEPS.find(n=>n>h)|
     <div class="lab">下一個里程碑</div><div class="row" style="justify-content:space-between;font-size:14px"><span>🤝 一起專注 ${next} 小時</span><span><b>${Math.floor(h)}</b> / ${next}</span></div>
     <div class="gc-bar" style="margin:6px 0 4px"><i style="width:${Math.min(100,h/next*100)}%"></i></div>
     ${L.length?`<div class="lab">已達成</div>${L.map(a=>`<div class="ach-row"><span class="e">${achIcon(a)}</span><div style="flex:1"><b>${esc(achText(a))}</b><div class="meta">${fmtFullM(a.created_at)}</div></div></div>`).join('')}`:'<div class="hint" style="text-align:center;margin-top:12px">一起專注就會慢慢累積 🤝</div>'}</div>`; }
+
+// ===================== v19：時間紀錄、時間分布、專案分類 =====================
+const CAT_PAL=['#2a9d8f','#e9a23b','#e76f51','#6c7bd9','#d6589f','#5aa9e6','#8ab17d','#b08968','#9c89b8','#d4b52c','#4f6d7a','#c8553d'];
+const GRP_PAL=['#2a9d8f','#6c7bd9','#e9a23b','#d6589f','#5aa9e6','#e76f51','#8ab17d','#9c89b8','#b08968','#4f6d7a'];
+// 分類：每個人自己的清單（存在自己的設定裡），共用專案兩個人可以各自分不同類
+function catsCfg(){ const c=prof(me.id)?.pomo_cfg?.cats||{}; return {list:[...(c.list||[])], map:{...(c.map||{})}}; }
+async function saveCats(cc){ await savePcfg({cats:cc}); }
+function catOf(pid){ if(!pid) return null; const c=catsCfg(); const id=c.map[pid]; return c.list.find(x=>x.id===id)||null; }
+function catChip(pid){ const c=catOf(pid); return c?`<span class="cat-chip" style="--c:${c.color}">${esc(c.name)}</span>`:''; }
+function tmWho(){ return partners().length ? (st.tmWho||'me') : 'me'; }
+function tmPool(){ return st.sessions.filter(s=>!s.deleted_at && (tmWho()==='all' || s.user_id===me.id)); }
+function hm(ms){ ms=Math.max(0,Math.round(ms/60000)); const h=Math.floor(ms/60), m=ms%60; return h?`${h}h${m?` ${m}m`:''}`:`${m}m`; }
+function timeChip(kind,id,ms){ if(!ms) return ''; return `<button class="tm-chip" data-tm="${kind}:${id}" title="看時間紀錄">⏱ ${hm(ms)}</button>`; }
+function bindTimeChips(root){ (root||document).querySelectorAll('[data-tm]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); e.preventDefault(); const [k,id]=b.dataset.tm.split(':'); openTimeDetail(k,id); }); }
+function whoSeg(id){ return partners().length?`<div class="mini-seg" id="${id}"><button data-w="me" class="${tmWho()==='me'?'on':''}">我</button><button data-w="all" class="${tmWho()==='all'?'on':''}">我們</button></div>`:''; }
+function bindWhoSeg(id,cb){ const el=document.getElementById(id); if(el) el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ st.tmWho=b.dataset.w; cb(); }); }
+
+// ---- ⏱ 時間紀錄（專案或子任務）----
+function openTimeDetail(kind,id){
+  let more=false;
+  modal(`<div id="tdBox"></div><div class="actions"><button class="btn" id="tdX">關閉</button></div>`,(el,close)=>{
+    el.querySelector('#tdX').onclick=close;
+    const draw=()=>{ const isP=kind==='p', p=isP?projOf(id):projOf(taskOf(id)?.project_id), t=isP?null:taskOf(id);
+      const ss=tmPool().filter(s=>isP?s.project_id===id:s.task_id===id).sort((a,b)=>new Date(b.start_at)-new Date(a.start_at));
+      const tot=ss.reduce((a,s)=>a+weightedDur(s),0), c=userCut(me.id);
+      const per=people().filter(u=>tmWho()==='all'||u===me.id).map(u=>[u,ss.filter(s=>s.user_id===u).reduce((a,s)=>a+weightedDur(s),0)]).filter(x=>x[1]>0);
+      let sub='';
+      if(isP){ const m={}; ss.forEach(s=>{ const k=s.task_id||''; m[k]=(m[k]||0)+weightedDur(s); });
+        const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]), mx=Math.max(1,...rows.map(r=>r[1]));
+        if(rows.length>1 || (rows[0]&&rows[0][0])) sub=`<div class="lab">各子任務</div>${rows.map(([k,v])=>`<div class="td-sub ${k?'tap':''}" ${k?`data-tt="${k}"`:''}><div class="td-st"><span>${k?esc(taskOf(k)?.title||'（已刪除的任務）'):'沒指定子任務'}</span><b>${zhShort(v)}</b></div><div class="td-bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}`; }
+      const days={}; ss.forEach(s=>{ const k=workDateKey(s.start_at,c); (days[k]=days[k]||[]).push(s); });
+      const keys=Object.keys(days).sort().reverse(), show=more?keys:keys.slice(0,14);
+      const tf=d=>{ d=new Date(d); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+      el.querySelector('#tdBox').innerHTML=`<div class="td-h"><div><div class="hint" style="margin:0">${isP?'📁 專案':'子任務・'+esc(p?.name||'')}</div><h3 style="margin:2px 0 0">${esc(isP?(p?.name||''):(t?.title||''))}</h3></div>${whoSeg('tdWho')}</div>
+        <div class="td-tot">${zhShort(tot)}<small>${ss.length} 段${keys.length?`・${keys.length} 天`:''}</small></div>
+        ${per.length>1?`<div class="td-per">${per.map(([u,v])=>`<span><i style="background:${colorOf(u)}"></i>${esc(nameOf(u))} ${zhShort(v)}</span>`).join('')}</div>`:''}
+        ${sub}
+        <div class="lab">每一段紀錄</div>
+        ${show.map(k=>{ const [y,m,d]=k.split('-').map(Number), dd=new Date(y,m-1,d), list=days[k];
+          return `<div class="td-day"><span>${m}/${d}（${WD[dd.getDay()]}）</span><span>${zhShort(list.reduce((a,s)=>a+weightedDur(s),0))}</span></div>
+          ${list.map(s=>`<div class="td-row"><span class="dot" style="background:${colorOf(s.user_id)}"></span><div class="main"><div>${tf(s.start_at)} – ${s.end_at?tf(s.end_at):'進行中'}${isP&&s.task_id?`<span class="td-tk">・${esc(taskOf(s.task_id)?.title||'')}</span>`:''}</div>
+            <div class="meta">${tmWho()==='all'?esc(nameOf(s.user_id))+'・':''}${s.split_of?'🌱 順手推進・':''}${s.share!=null&&+s.share<1?`分攤 ${Math.round(s.share*100)}%・`:''}${s.background?'不另計時・':''}${s.note?esc(s.note):''}</div></div><b>${s.background?'—':hm(weightedDur(s))}</b></div>`).join('')}`; }).join('')||'<div class="empty">還沒有紀錄</div>'}
+        ${keys.length>14&&!more?`<div class="more-row"><a href="#" class="lnk" id="tdMore">顯示更早的紀錄（還有 ${keys.length-14} 天）▼</a></div>`:''}`;
+      bindWhoSeg('tdWho',draw);
+      el.querySelectorAll('[data-tt]').forEach(r=>r.onclick=()=>{ kind='t'; id=r.dataset.tt; more=false; draw(); });
+      const mo=el.querySelector('#tdMore'); if(mo) mo.onclick=e=>{ e.preventDefault(); more=true; draw(); };
+    };
+    draw();
+  });
+}
+
+// ---- 📊 時間分布 ----
+function dvState(){ st.dv=st.dv||{kind:'week',off:0,by:'proj',open:null}; return st.dv; }
+function goDist(kind,off){ const d=dvState(); if(kind){ d.kind=kind; d.off=off||0; } document.querySelectorAll('.modal-bg').forEach(m=>m.remove()); st.tab='me'; st.meView='dist'; render(); window.scrollTo(0,0); }
+function dvPeriodLabel(d,per){ const a=per.start, b=new Date(+per.end-86400000);
+  if(d.kind==='day') return `${a.getMonth()+1}/${a.getDate()}（${WD[a.getDay()]}）${d.off===0?'・今天':d.off===-1?'・昨天':''}`;
+  if(d.kind==='week') return `${a.getMonth()+1}/${a.getDate()} – ${b.getMonth()+1}/${b.getDate()}${d.off===0?'・本週':d.off===-1?'・上週':''}`;
+  return `${a.getFullYear()} 年 ${a.getMonth()+1} 月${d.off===0?'・本月':''}`; }
+// 每個專案固定一個顏色（照建立順序），在哪個畫面看都一樣
+function projColor(pid){ const ids=[...st.projects].sort((a,b)=>(new Date(a.created_at||0)-new Date(b.created_at||0))||String(a.id).localeCompare(String(b.id))).map(p=>p.id); const i=ids.indexOf(pid); return GRP_PAL[(i<0?0:i)%GRP_PAL.length]; }
+function dvGroups(per,by,pool){
+  const m={}; pool.forEach(s=>{ const v=overlapMs(s,per); if(v<=0) return; const k=by==='cat'?(catOf(s.project_id)?.id||''):(s.project_id||''); m[k]=(m[k]||0)+v; });
+  const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]); let ci=0;
+  return rows.map(([k,v])=>{ let name,color;
+    if(by==='cat'){ const c=catsCfg().list.find(x=>x.id===k); name=c?c.name:'未分類'; color=c?c.color:'#b6bcc4'; }
+    else { name=k?projName(k):'未指定專案'; color=k?projColor(k):'#b6bcc4'; }
+    return {k,v,name,color}; }); }
+function renderDist(){
+  const d=dvState(), c=userCut(me.id), per=periodOf(d.kind,Date.now(),d.off,c), pool=tmPool();
+  const rows=dvGroups(per,d.by,pool), tot=rows.reduce((a,r)=>a+r.v,0), colorBy={}; rows.forEach(r=>colorBy[r.k]=r.color);
+  const noCats=d.by==='cat' && !catsCfg().list.length;
+  let cols='';
+  if(d.kind==='week' && tot>0){ const ds=[...Array(7)].map((_,i)=>periodOf('day',+per.start+i*86400000+3600000,0,c));
+    const vals=ds.map(p=>dvGroups(p,d.by,pool)), mx=Math.max(1,...vals.map(v=>v.reduce((a,r)=>a+r.v,0)));
+    cols=`<div class="dv-cols">${vals.map((v,i)=>{ const s=v.reduce((a,r)=>a+r.v,0), day=ds[i].start;
+      return `<div><small>${s?hm(s):''}</small><div class="dv-stk" style="height:${Math.max(2,s/mx*120)}px">${v.map(r=>`<i style="flex:${r.v};background:${colorBy[r.k]||r.color}"></i>`).join('')}</div><span>${WD[day.getDay()]}<br>${day.getDate()}</span></div>`; }).join('')}</div>`; }
+  if(d.kind==='month' && tot>0){ const days=Math.round((+per.end-+per.start)/86400000), ds=[...Array(days)].map((_,i)=>periodOf('day',+per.start+i*86400000+3600000,0,c));
+    const vals=ds.map(p=>dvGroups(p,d.by,pool)), mx=Math.max(1,...vals.map(v=>v.reduce((a,r)=>a+r.v,0)));
+    cols=`<div class="dv-cols mon">${vals.map((v,i)=>{ const s=v.reduce((a,r)=>a+r.v,0), day=ds[i].start;
+      return `<div><div class="dv-stk" style="height:${Math.max(1,s/mx*90)}px">${v.map(r=>`<i style="flex:${r.v};background:${colorBy[r.k]||r.color}"></i>`).join('')}</div><span>${day.getDate()%5===0||day.getDate()===1?day.getDate():''}</span></div>`; }).join('')}</div>`; }
+  const subOf=r=>{ if(d.open!==r.k) return '';
+    let list;
+    if(d.by==='cat'){ const m={}; pool.forEach(s=>{ const v=overlapMs(s,per); if(v<=0) return; if((catOf(s.project_id)?.id||'')!==r.k) return; const k=s.project_id||''; m[k]=(m[k]||0)+v; });
+      list=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="dv-sub ${k?'tap':''}" ${k?`data-tm="p:${k}"`:''}><span>${k?esc(projName(k)):'未指定專案'}</span><b>${hm(v)}</b></div>`); }
+    else { const m={}; pool.forEach(s=>{ const v=overlapMs(s,per); if(v<=0) return; if((s.project_id||'')!==r.k) return; const k=s.task_id||''; m[k]=(m[k]||0)+v; });
+      list=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="dv-sub ${k?'tap':''}" ${k?`data-tm="t:${k}"`:''}><span>${k?esc(taskOf(k)?.title||'（已刪除的任務）'):'沒指定子任務'}</span><b>${hm(v)}</b></div>`);
+      if(r.k) list.push(`<div class="dv-sub tap" data-tm="p:${r.k}"><span class="lnk">看這個專案的全部紀錄 ›</span><b></b></div>`); }
+    return `<div class="dv-subs">${list.join('')}</div>`; };
+  $('#view').innerHTML=`${subHeader('📊 時間分布')}
+    <div class="seg dv-seg">${[['day','日'],['week','週'],['month','月']].map(([k,l])=>`<button data-dk="${k}" class="${d.kind===k?'on':''}">${l}</button>`).join('')}</div>
+    <div class="dv-nav"><button class="btn sm ghost" id="dvPrev">‹</button><b>${dvPeriodLabel(d,per)}</b><button class="btn sm ghost" id="dvNext" ${d.off>=0?'disabled':''}>›</button></div>
+    <div class="row dv-tg"><div class="mini-seg" id="dvBy"><button data-b="proj" class="${d.by==='proj'?'on':''}">依專案</button><button data-b="cat" class="${d.by==='cat'?'on':''}">依分類</button></div>${whoSeg('dvWho')}</div>
+    <div class="card dv-card">
+      <div class="dv-tot">${zhShort(tot)}<small>${tmWho()==='all'?'我們合計':'我的時數'}</small></div>
+      ${tot?`<div class="dv-bar">${rows.map(r=>`<i style="flex:${r.v};background:${r.color}" title="${esc(r.name)}"></i>`).join('')}</div>`:''}
+      ${cols}
+      ${noCats?`<div class="empty" style="padding:14px 0 4px">還沒有分類<br><button class="btn sm" id="dvMkCat" style="margin-top:8px">🏷 建立我的分類</button></div>`:
+        rows.length?`<div class="dv-list">${rows.map(r=>`<div class="dv-row tap" data-dg="${r.k}"><span class="dot" style="background:${r.color}"></span><span class="nm">${esc(r.name)}</span><span class="pc">${Math.round(r.v/tot*100)}%</span><b>${hm(r.v)}</b><span class="chev">${d.open===r.k?'▾':'▸'}</span></div>${subOf(r)}`).join('')}</div>`
+        :`<div class="empty" style="padding:16px 0 6px">這段期間沒有紀錄</div>`}
+    </div>
+    ${d.by==='cat'&&!noCats?`<div class="more-row"><a href="#" class="lnk" id="dvCats">🏷 管理我的分類</a></div>`:''}
+    <p class="hint" style="text-align:center">點一列看細項・時數依「一天從幾點開始算」（${cutText(c)}）</p>`;
+  bindSubBack();
+  document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{ d.kind=b.dataset.dk; d.off=0; d.open=null; renderDist(); });
+  $('#dvPrev').onclick=()=>{ d.off--; d.open=null; renderDist(); };
+  $('#dvNext').onclick=()=>{ if(d.off<0){ d.off++; d.open=null; renderDist(); } };
+  document.querySelectorAll('#dvBy [data-b]').forEach(b=>b.onclick=()=>{ d.by=b.dataset.b; d.open=null; renderDist(); });
+  bindWhoSeg('dvWho',renderDist);
+  document.querySelectorAll('[data-dg]').forEach(r=>r.onclick=()=>{ d.open=d.open===r.dataset.dg?null:r.dataset.dg; renderDist(); });
+  const mk=$('#dvMkCat'); if(mk) mk.onclick=()=>openCatEdit(null,renderDist);
+  const mc=$('#dvCats'); if(mc) mc.onclick=e=>{ e.preventDefault(); st.meView='cats'; render(); };
+  bindTimeChips();
+}
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-godist]'); if(a){ e.preventDefault(); goDist('week',-1); } });
+function distMiniHTML(per,max){ const rows=dvGroups(per,'proj',st.sessions.filter(s=>!s.deleted_at&&s.user_id===me.id)), tot=rows.reduce((a,r)=>a+r.v,0); if(!tot) return '';
+  return `<div class="dm"><div class="dv-bar sm">${rows.map(r=>`<i style="flex:${r.v};background:${r.color}"></i>`).join('')}</div>
+    ${rows.slice(0,max||4).map(r=>`<div class="dm-r"><span class="dot" style="background:${r.color}"></span><span class="nm">${esc(r.name)}</span><b>${hm(r.v)}</b></div>`).join('')}${rows.length>(max||4)?`<div class="dm-r more"><span class="nm">還有 ${rows.length-(max||4)} 個</span></div>`:''}</div>`; }
+
+// ---- 🏷 我的分類 ----
+function renderCats(){
+  const cc=catsCfg(), mine=st.projects.filter(p=>!p.archived && isMine(p));
+  $('#view').innerHTML=`${subHeader('🏷 我的分類')}
+    <p class="hint" style="margin:0 4px 10px">分類只有你自己看得到，用來看「時間花在哪一類事情上」。共用的專案，你們可以各自分到不同分類。每個專案選一個分類，時數才不會重複計算。</p>
+    <div class="card list">${cc.list.map(c=>{ const n=Object.values(cc.map).filter(x=>x===c.id).length; return `<div class="rec tap" data-cat="${c.id}"><span class="cat-dot" style="background:${c.color}"></span><div class="main"><b>${esc(c.name)}</b><div class="meta">${n} 個專案</div></div><span style="color:var(--sub)">›</span></div>`; }).join('')||'<div class="empty" style="padding:16px">還沒有分類。例如：本業、接案、學習、行政…想分幾類都可以</div>'}</div>
+    <button class="btn big" id="catAdd" style="width:100%;margin-top:12px">＋ 新增分類</button>
+    ${mine.length&&cc.list.length?`<div class="h2">專案分到哪一類</div><div class="card list">${mine.map(p=>`<div class="rec tap" data-cp="${p.id}"><div class="main"><b>${esc(p.name)}</b></div>${catChip(p.id)||'<span class="hint" style="margin:0">未分類</span>'}<span style="color:var(--sub);margin-left:6px">›</span></div>`).join('')}</div>`:''}`;
+  bindSubBack();
+  $('#catAdd').onclick=()=>openCatEdit(null,renderCats);
+  document.querySelectorAll('[data-cat]').forEach(r=>r.onclick=()=>openCatEdit(r.dataset.cat,renderCats));
+  document.querySelectorAll('[data-cp]').forEach(r=>r.onclick=()=>openCatPick(r.dataset.cp,renderCats));
+}
+function openCatEdit(cid,after){
+  const cc=catsCfg(), cur=cid?cc.list.find(x=>x.id===cid):null, used=new Set(cc.list.map(x=>x.color));
+  let color=cur?cur.color:(CAT_PAL.find(x=>!used.has(x))||CAT_PAL[cc.list.length%CAT_PAL.length]);
+  const mine=st.projects.filter(p=>!p.archived && isMine(p));
+  modal(`<h3>${cur?'編輯分類':'新增分類'}</h3>
+    <label class="f">名稱</label><input id="ceN" type="text" ${AC} maxlength="16" placeholder="例如：本業、接案、學習" value="${cur?esc(cur.name):''}">
+    <label class="f">顏色</label><div class="ce-pal">${CAT_PAL.map(x=>`<button class="ce-c ${x===color?'on':''}" data-cc="${x}" style="background:${x}"></button>`).join('')}</div>
+    ${mine.length?`<label class="f">哪些專案屬於這類（可之後再改）</label><div class="ce-ps">${mine.map(p=>{ const oc=catOf(p.id); return `<label class="fc-opt"><input type="checkbox" value="${p.id}" ${cur&&cc.map[p.id]===cur.id?'checked':''}><span>${esc(p.name)}${oc&&(!cur||oc.id!==cur.id)?`<small>目前：${esc(oc.name)}</small>`:''}</span></label>`; }).join('')}</div>`:''}
+    <div class="actions">${cur?'<button class="btn ghost danger" id="ceDel">刪除</button>':''}<button class="btn ghost" id="ceX">取消</button><button class="btn" id="ceOk">儲存</button></div>`,(el,close)=>{
+    el.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{ color=b.dataset.cc; el.querySelectorAll('[data-cc]').forEach(x=>x.classList.toggle('on',x===b)); });
+    el.querySelector('#ceX').onclick=close;
+    const dl=el.querySelector('#ceDel'); if(dl) dl.onclick=async()=>{ const c2=catsCfg(); c2.list=c2.list.filter(x=>x.id!==cid); Object.keys(c2.map).forEach(k=>{ if(c2.map[k]===cid) delete c2.map[k]; }); await saveCats(c2); close(); after&&after(); toast('已刪除分類（專案變成未分類）'); };
+    el.querySelector('#ceOk').onclick=async()=>{ const name=el.querySelector('#ceN').value.trim(); if(!name) return toast('請輸入分類名稱');
+      const c2=catsCfg(); if(c2.list.some(x=>x.name===name && x.id!==cid)) return toast('已經有同名的分類');
+      let id=cid; if(cur){ c2.list=c2.list.map(x=>x.id===cid?{...x,name,color}:x); } else { id='c'+Math.random().toString(36).slice(2,8); c2.list.push({id,name,color}); }
+      el.querySelectorAll('.ce-ps input').forEach(i=>{ if(i.checked) c2.map[i.value]=id; else if(c2.map[i.value]===id) delete c2.map[i.value]; });
+      await saveCats(c2); close(); after&&after(); toast(cur?'已更新 ✓':`已新增「${name}」✓`); };
+    if(!cur) setTimeout(()=>el.querySelector('#ceN').focus(),80);
+  });
+}
+function openCatPick(pid,after){
+  const cc=catsCfg(), cur=cc.map[pid]||'';
+  modal(`<h3>「${esc(projName(pid))}」的分類</h3><p class="hint" style="margin:0 0 8px">只有你自己看得到</p>
+    <div class="cp-list">${cc.list.map(c=>`<button class="cp-o ${c.id===cur?'on':''}" data-pc="${c.id}"><span class="cat-dot" style="background:${c.color}"></span>${esc(c.name)}</button>`).join('')}
+      <button class="cp-o ${!cur?'on':''}" data-pc=""><span class="cat-dot" style="background:#b6bcc4"></span>不分類</button></div>
+    <div class="actions"><button class="btn ghost" id="cpNew">＋ 新增分類</button><button class="btn ghost" id="cpX">取消</button></div>`,(el,close)=>{
+    el.querySelector('#cpX').onclick=close;
+    el.querySelector('#cpNew').onclick=()=>{ close(); openCatEdit(null,()=>{ const c2=catsCfg(), last=c2.list[c2.list.length-1]; if(last && !Object.values(c2.map).includes(last.id)){ c2.map[pid]=last.id; saveCats(c2).then(()=>after&&after()); } else after&&after(); }); };
+    el.querySelectorAll('[data-pc]').forEach(b=>b.onclick=async()=>{ const c2=catsCfg(); if(b.dataset.pc) c2.map[pid]=b.dataset.pc; else delete c2.map[pid]; await saveCats(c2); close(); after&&after(); });
+  });
+}
 
 // ===================== 畫面框架 =====================
 const ICONS={
@@ -2050,6 +2249,7 @@ function reviewHTML(R, inModal){
     <div class="rv2-g">${cell('最專注的一天',R.daily[R.bi]>0?`週${'日一二三四五六'[new Date(+R.w.start+R.bi*86400000).getDay()]} ${zhShort(R.daily[R.bi])}`:'—')}${cell('最常做',R.top?`${esc(projName(R.top[0]||null))}（${R.topPct}%）`:'—')}${cell('番茄',`${pcfg().start} × ${R.tom}`)}${cell('說到做到',R.sayDo+' 天')}${cell('完成任務',R.tasks+' 個')}${cell('收到肯定',R.kudos+' 個')}</div>
     ${ps.length&&R.tog>0?`<div class="rv2-tog">🤝 你和 ${esc(ps.map(nameOf).join('、'))} 上週一起專注 <b>${zhShort(R.tog)}</b></div>`:''}
     ${R.shun?`<div class="rv-shun">🌱 還順手推進了 <b>${R.shun}</b> 件事</div>`:''}
+    ${(()=>{ const mini=distMiniHTML({start:R.w.start,end:R.w.end},5); return mini?`<div class="lab">時間花在哪</div>${mini}<div class="more-row" style="margin:4px 0 0"><a href="#" class="lnk" data-godist="week">📊 看完整的時間分布 ›</a></div>`:''; })()}
     ${inModal?'':`<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost sm" id="rvHide" style="flex:1">收起</button><button class="btn sm" id="rvGo" style="flex:2">開始新的一週 →</button></div>`}</div>`;
 }
 function reviewWeekKey(){ return periodOf('week',Date.now(),0,userCut(me.id)).start.toISOString(); }
@@ -2110,7 +2310,7 @@ function renderRecords(){
       <select id="fw"><option value="all">全部人員</option>${people().map(u=>`<option value="${u}" ${st.recWho===u?'selected':''}>${esc(nameOf(u))}</option>`).join('')}</select>
       <select id="fr">${RANGES.map(([k,l])=>`<option value="${k}" ${st.recRange===k?'selected':''}>${l}</option>`).join('')}</select></div>
     <div style="margin:0 4px 8px;font-size:13px;color:var(--sub)">合計 <b style="color:var(--text)">${zhDur(total)}</b></div>
-    <div class="row rec-acts" style="gap:8px;margin:0 0 6px"><button class="btn sm ghost" id="rvBtn">📅 回顧</button><button class="btn sm ghost" id="exp">📤 匯出</button><button class="btn sm" id="add">＋ 補登</button></div>
+    <div class="row rec-acts" style="gap:8px;margin:0 0 6px"><button class="btn sm ghost" id="dvBtn">📊 分布</button><button class="btn sm ghost" id="rvBtn">📅 回顧</button><button class="btn sm ghost" id="exp">📤 匯出</button><button class="btn sm" id="add">＋ 補登</button></div>
     ${list.length?Object.keys(groups).map(k=>{ const [y,m,d]=k.split('-').map(Number), dd=new Date(y,m-1,d);
       const dayTot=groups[k].reduce((t,s)=>t+weightedDur(s),0);
       return `<div class="day-h"><span>${m}/${d}（${WD[dd.getDay()]}）</span><span>${zhShort(dayTot)}</span></div>
@@ -2127,7 +2327,7 @@ function renderRecords(){
   $('#fr').onchange=e=>{ st.recRange=e.target.value; renderRecords(); };
   $('#add').onclick=()=>openSessionModal(null);
   $('#exp').onclick=openExportModal;
-  $('#rvBtn').onclick=openReviewModal;
+  $('#rvBtn').onclick=openReviewModal; $('#dvBtn').onclick=()=>goDist();
   document.querySelectorAll('.rec.tap[data-id]').forEach(el=>el.onclick=()=>openSessionModal(st.sessions.find(s=>s.id===el.dataset.id)));
 }
 function downloadFile(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
@@ -2530,15 +2730,16 @@ function openImportModal(p){
 function renderProjects(){
   const act=scoped(st.projects.filter(p=>!p.archived)), fin=scoped(st.projects.filter(isProjDone)).sort((a,b)=>new Date(b.done_at)-new Date(a.done_at)), arc=scoped(st.projects.filter(p=>p.archived && !isProjDone(p)));
   const item=p=>{ const ts=st.tasks.filter(t=>t.project_id===p.id), dn=ts.filter(isDone).length;
-    return `<div class="rec tap" data-pid="${p.id}"><div class="main"><div class="row" style="gap:8px;justify-content:space-between"><b>${esc(p.name)}</b>${isProjDone(p)?`<span class="tag gray">🏁 ${fmtDM(new Date(p.done_at))} 完成</span>`:p.archived?'':dueBadge(projDeadline(p))}</div>
+    const pms=tmPool().filter(s=>s.project_id===p.id).reduce((a,s)=>a+weightedDur(s),0);
+    return `<div class="rec tap" data-pid="${p.id}"><div class="main"><div class="row" style="gap:8px;justify-content:space-between"><b>${esc(p.name)}${catChip(p.id)}</b>${isProjDone(p)?`<span class="tag gray">🏁 ${fmtDM(new Date(p.done_at))} 完成</span>`:p.archived?'':dueBadge(projDeadline(p))}</div>
     <div class="meta" style="white-space:normal;margin-top:3px">${projAssignees(p).length?chipsFor(projPeople(p)):'<span class="chip" style="--c:var(--sub)">兩人共用</span>'}
-      ${KINDS.filter(([f])=>p[f]>0).map(([f,,,l])=>`<span class="tag">${l} ${+p[f]} 小時</span>`).join('')}${ts.length?`<span class="tag gray">任務 ${dn}/${ts.length}</span>`:''}</div></div>
+      ${KINDS.filter(([f])=>p[f]>0).map(([f,,,l])=>`<span class="tag">${l} ${+p[f]} 小時</span>`).join('')}${ts.length?`<span class="tag gray">任務 ${dn}/${ts.length}</span>`:''}${timeChip('p',p.id,pms)}</div></div>
     <span style="color:var(--sub)">›</span></div>`; };
   $('#view').innerHTML=`<div class="row" style="justify-content:space-between;margin:0 4px 10px">${scopeToggle()}<span class="row" style="gap:6px"><button class="btn sm ghost" id="impP">📥 匯入</button><button class="btn sm" id="addP">＋ 新增專案</button></span></div>
     ${act.length?`<div class="card list proj-list">${act.map(item).join('')}</div>`:`<div class="card empty">${st.scope==='mine'?'沒有指派給你的專案，可切到「總覽」看全部':'還沒有專案'}</div>`}
     ${fin.length?`<div class="hist-bar tap" id="tglFin"><span>🏁 已完成（${fin.length}）</span><span>${st.showFin?'收起 ▲':'展開 ▼'}</span></div>${st.showFin?`<div class="card list proj-list" style="opacity:.85">${fin.map(item).join('')}</div>`:''}`:''}
     ${arc.length?`<div class="h2">已封存</div><div class="card list proj-list" style="opacity:.7">${arc.map(item).join('')}</div>`:''}`;
-  bindScope();
+  bindScope(); bindTimeChips($('#view'));
   $('#addP').onclick=()=>openProjectModal(null);
   $('#impP').onclick=openProjectImportModal;
   document.querySelectorAll('[data-pid]').forEach(el=>el.onclick=()=>{ st.projView=el.dataset.pid; render(); window.scrollTo(0,0); });
@@ -2570,13 +2771,13 @@ async function saveTaskOrder(ids){
   const rs=await Promise.all(ups); if(rs.some(r=>r.error)) toast('排序儲存失敗'); await loadTasks(); render();
 }
 function taskRowHTML(t, drag){
-  const a=taskAssignees(t), ms=sumMs(st.sessions.filter(s=>s.task_id===t.id),ALL_TIME), done=isDone(t), can=canCheck(t);
+  const a=taskAssignees(t), ms=tmPool().filter(s=>s.task_id===t.id).reduce((x,s)=>x+weightedDur(s),0), done=isDone(t), can=canCheck(t);
   const people_=a.length?people().filter(u=>a.includes(u)):[];
   const prog = a.length>1 ? `<span class="hint" style="margin:0 0 0 4px">${a.filter(u=>doneBy(t,u)).length}/${a.length} 人完成</span>`:'';
   return `<div class="rec task" data-tid="${t.id}">${drag?'<span class="drag-h" title="按住拖曳調整順序">⋮⋮</span>':''}
     <input type="checkbox" class="chk" data-chk="${t.id}" ${myChecked(t)?'checked':''} ${can?'':'disabled title="只有負責人可以勾選"'}>
     <div class="main"><div class="${done?'strike':''}">${esc(t.title)}</div>
-      <div class="meta" style="white-space:normal">${a.length?chipsFor(people_,u=>doneBy(t,u)):'<span class="chip" style="--c:var(--sub)">未指派</span>'}${prog}${ms?`<span class="meta-i">已投入 ${zhShort(ms)}</span>`:''}</div>
+      <div class="meta" style="white-space:normal">${a.length?chipsFor(people_,u=>doneBy(t,u)):'<span class="chip" style="--c:var(--sub)">未指派</span>'}${prog}${timeChip('t',t.id,ms)}</div>
       ${!done && can && !myChecked(t) && isOver(taskDue(t))?overdueActs(t):''}</div>
     ${dueBadge(taskDue(t),done)}</div>`;
 }
@@ -2592,7 +2793,8 @@ function renderProjectDetail(){
       <div class="proj-head"><span class="proj-name" style="font-size:18px">${esc(p.name)}${isProjDone(p)?` <span class="tag gray">🏁 ${fmtDM(new Date(p.done_at))} 完成</span>`:p.archived?' <span class="tag gray">已封存</span>':''}</span></div>
       <div class="kv"><span>負責人</span><span>${projAssignees(p).length?chipsFor(projPeople(p)):'兩人共用'}</span></div>
       <div class="kv"><span>期限</span><span>${dl?(p.archived?fmtFullM(dl):`${fmtFullM(dl)}<br>${dueBadge(dl)} <a href="#" id="remP" class="lnk">⏰ 提醒我</a>`):'未設定'}</span></div>
-      <div class="kv"><span>累計投入</span><span>${projPeople(p).map(u=>`${esc(nameOf(u))} ${zhShort(sumMs(st.sessions.filter(s=>s.user_id===u&&s.project_id===p.id),ALL_TIME))}`).join('・')}</span></div>
+      <div class="kv tap" data-tm="p:${p.id}"><span>累計投入</span><span>${projPeople(p).map(u=>`${esc(nameOf(u))} ${zhShort(sumMs(st.sessions.filter(s=>s.user_id===u&&s.project_id===p.id),ALL_TIME))}`).join('・')} <span class="lnk">明細 ›</span></span></div>
+      <div class="kv tap" id="pCat"><span>我的分類</span><span>${catChip(p.id)||'<span class="hint" style="margin:0">未分類</span>'} <span class="lnk">${catOf(p.id)?'更改':'設定'} ›</span></span></div>
       <div class="kv"><span>我的計時設定</span><span>${ov?'本專案自訂':'跟隨我的預設'} <a href="#" id="cutP" class="lnk">修改</a></span></div>
       <div class="hint" style="margin-top:0">${cutText(myCut)}</div>
       ${goalBlock(p)}
@@ -2620,6 +2822,7 @@ function renderProjectDetail(){
   $('#back').onclick=()=>{ st.projView=null; render(); };
   document.addEventListener('visibilitychange',function h(){ if(!$('#newT')){ document.removeEventListener('visibilitychange',h); return; } if(document.hidden && st._autoT) st._autoT(); });
   $('#editP').onclick=()=>openProjectModal(p);
+  bindTimeChips($('#view')); { const pc=$('#pCat'); if(pc) pc.onclick=()=>openCatPick(p.id,renderProjectDetail); }
   { const f=$('#pFinish'); if(f) f.onclick=()=>finishProject(p); const ro=$('#pReopen'); if(ro) ro.onclick=()=>reopenProject(p); }
   $('#cutP').onclick=e=>{ e.preventDefault(); openCutModal(p); };
   const rp=$('#remP'); if(rp) rp.onclick=e=>{ e.preventDefault(); openRemindModal(`${p.name} 專案期限`, dl, 'Work Together'); };
@@ -2852,6 +3055,8 @@ function renderMe(){
   if(st.meView==='rec') return renderRecords();
   if(st.meView==='trash') return renderTrash();
   if(st.meView==='pomo') return renderPomoSettings();
+  if(st.meView==='dist') return renderDist();
+  if(st.meView==='cats') return renderCats();
   const c=userCut(me.id), wk=periodOf('week',Date.now(),0,c), mine=st.sessions.filter(s=>s.user_id===me.id);
   const doneWk=st.taskDone.filter(d=>d.user_id===me.id && +new Date(d.done_at)>=+wk.start).length;
   const rh=+(prof(me.id)?.remind_hours??3), pm=prof(me.id)?.progress_mode||'pair';
@@ -2862,9 +3067,11 @@ function renderMe(){
     <div class="card me-head"><span class="me-av" style="background:${colorOf(me.id)}">${esc(nameOf(me.id).slice(0,1))}</span>
       <div><b style="font-size:18px">${esc(nameOf(me.id))}</b><div class="hint" style="margin:0">本週 ${zhShort(sumMs(mine,wk))}・完成 ${doneWk} 個任務</div></div></div>
     <div class="me-grid"><div class="s1"><div class="h2">工作紀錄</div><div class="card list">
+      ${meItem('goDist','📊','時間分布','每日／每週／每月，依專案或分類')}
       ${meItem('goRec','📋','打卡紀錄','查詢、補登、修改')}
       ${meItem('goExp','📤','匯出成果','Excel、長條圖、時段圖')}
       ${meItem('goRv','📅','上週回顧','上週的成果整理')}
+      ${meItem('goCats','🏷','我的分類',catsCfg().list.length?catsCfg().list.map(c=>c.name).join('、'):'自己訂分類，看時間花在哪一類')}
       ${meItem('goTrash','🗑️','垃圾桶',trashN?`${trashN} 個項目・30 天後自動清除`:'刪除的東西會在這裡保留 30 天')}</div>
     </div><div class="s2"><div class="h2">設定</div><div class="card list">
       ${meItem('goName','✏️','顯示名稱',esc(nameOf(me.id)))}
@@ -2883,6 +3090,7 @@ function renderMe(){
       ${meItem('goOut','🚪','登出',esc(me.email||''),'')}</div></div></div>`;
   const on=(id,fn)=>{ const e=$('#'+id); if(e) e.onclick=fn; };
   on('goRec',()=>{ st.meView='rec'; render(); window.scrollTo(0,0); });
+  on('goDist',()=>goDist()); on('goCats',()=>{ st.meView='cats'; render(); window.scrollTo(0,0); });
   on('goExp',openExportModal); on('goRv',openReviewModal);
   on('goTrash',()=>{ st.meView='trash'; render(); window.scrollTo(0,0); });
   on('goName',()=>openNameModal(false)); on('goColor',openColorModal); on('goCut',()=>openCutModal(null)); on('goPm',openPmModal);
@@ -2894,7 +3102,7 @@ function renderMe(){
   }));
   on('goRem',openRemindHoursModal);
   on('goPomo',()=>{ st.meView='pomo'; render(); window.scrollTo(0,0); });
-  on('goAbout',()=>modal(`<h3>關於 Work Together</h3><p class="hint" style="font-size:14px">版本 v18.6（2026/11）<br>兩個人一起工作、互相加油的小工具。</p>
+  on('goAbout',()=>modal(`<h3>關於 Work Together</h3><p class="hint" style="font-size:14px">版本 v19（2026/12）<br>兩個人一起工作、互相加油的小工具。</p>
     <p class="hint" style="font-size:13px">提醒音效「小段旋律」「連續長音」使用 FluidR3_GM 音色庫的樂器錄音（Frank Wen 製作），經 gleitz/midi-js-soundfonts 轉成網頁可用的格式。</p><div class="actions"><button class="btn" id="abX">知道了</button></div>`,(el,close)=>{ el.querySelector('#abX').onclick=close; }));
   on('goTheme',()=>{ const cur=themeMode();
     modal(`<h3>外觀</h3><div class="pm-grid" style="grid-template-columns:repeat(3,1fr)">${[['auto','🔄 跟隨手機'],['light','☀️ 淺色'],['dark','🌙 深色']].map(([k,l])=>`<button class="dq-b ${k===cur?'on':''}" data-th="${k}" style="padding:12px 6px">${l}</button>`).join('')}</div>
