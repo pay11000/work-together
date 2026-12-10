@@ -655,6 +655,22 @@ html:not([data-theme=light]) .shun-add.think{color:#a9b8d8}
 .cp-list{display:flex;flex-direction:column;gap:8px}.cp-o{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;font-size:15.5px;font-family:inherit;color:var(--text);cursor:pointer;text-align:left}
 .cp-o.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
 .kv.tap{cursor:pointer}
+
+/* ===== v20 顏色、不做了 ===== */
+.pdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle;position:relative;top:-1px}
+.pdot-btn{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1.5px var(--line);flex:none;cursor:pointer;margin-right:12px}
+.cp-btn{border:0;background:none;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:4px;padding:6px 0}
+.cpk-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:2px 0 10px}.cpk-tabs button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-family:inherit;font-size:13.5px;color:var(--sub);cursor:pointer;white-space:nowrap}
+.cpk-tabs button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.cpk-sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center}
+.cpk-own{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--sub);cursor:pointer;position:relative}.cpk-own input{position:absolute;opacity:0;width:34px;height:34px;left:0;cursor:pointer}
+.ce-c.own{background-image:conic-gradient(from 0deg,rgba(255,255,255,.0),rgba(255,255,255,.35));}
+.pal-card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px}.pal-card .meta{font-size:12.5px;color:var(--sub);margin-top:2px}
+.pal-sw{display:flex;gap:3px;flex:none}.pal-sw i{width:12px;height:22px;border-radius:4px;display:block}
+.pal-list{display:flex;flex-direction:column;gap:8px}.pal-o{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 14px;font-family:inherit;font-size:15.5px;color:var(--text);cursor:pointer}
+.pal-o.on{border-color:var(--accent);background:var(--accent-soft)}
+.drop-note{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px;color:var(--sub)}
+.drop-list .rec{opacity:.85}.drop-list b{text-decoration:line-through;text-decoration-color:var(--sub);color:var(--sub)}
 </style>
 </head>
 <body>
@@ -747,7 +763,7 @@ function colorOf(uid){ const pc=prof(uid)?.color; if(pc) return pc; const ids=[.
 function nameOf(uid){ return prof(uid)?.name || (uid===me?.id ? '我' : '對方'); }
 function projOf(pid){ return st.projects.find(p=>p.id===pid); }
 function projName(pid){ return (projOf(pid)||st.trashP.find(p=>p.id===pid))?.name || '未指定專案'; }
-function taskOf(tid){ return st.tasks.find(t=>t.id===tid); }
+function taskOf(tid){ return st.tasks.find(t=>t.id===tid) || (st.dropT||[]).find(t=>t.id===tid); }
 function people(){ const ids=st.profiles.map(p=>p.id); if(me && !ids.includes(me.id)) ids.push(me.id); return ids.sort((a,b)=>(a===me.id?-1:b===me.id?1:0)); }
 function partners(){ return people().filter(u=>u!==me.id); }
 function openOf(uid){ return st.sessions.find(s=>s.user_id===uid && !s.end_at); }
@@ -829,7 +845,7 @@ function renderLogin(){
 async function q(table, build){ let r=sb.from(table).select('*'); if(build) r=build(r); const {data,error}=await r; return error?null:(data||[]); }
 async function loadProfiles(){ const d=await q('profiles'); if(d) st.profiles=d; }
 async function loadProjects(){ const d=await q('projects',r=>r.order('created_at',{ascending:true})); if(d){ st.projects=d.filter(x=>!x.deleted_at); st.trashP=d.filter(x=>x.deleted_at); splitTasks(); } }
-function splitTasks(){ const all=st.allTasks||[], dead=new Set(st.trashP.map(x=>x.id)); st.tasks=all.filter(t=>!t.deleted_at && !dead.has(t.project_id)); st.trashT=all.filter(t=>t.deleted_at && !dead.has(t.project_id)); }
+function splitTasks(){ const all=st.allTasks||[], dead=new Set(st.trashP.map(x=>x.id)); st.tasks=all.filter(t=>!t.deleted_at && !t.dropped_at && !dead.has(t.project_id)); st.dropT=all.filter(t=>!t.deleted_at && t.dropped_at && !dead.has(t.project_id)); st.trashT=all.filter(t=>t.deleted_at && !dead.has(t.project_id)); }
 async function loadTasks(){ const d=await q('tasks',r=>r.order('created_at',{ascending:true})); if(d){ st.allTasks=d; splitTasks(); } }
 async function loadPus(){ const d=await q('project_user_settings'); if(d) st.pus=d; }
 async function loadTaskDone(){ const d=await q('task_done'); if(d) st.taskDone=d; }
@@ -1367,8 +1383,6 @@ function dvPeriodLabel(d,per){ const a=per.start, b=new Date(+per.end-86400000);
   if(d.kind==='day') return `${a.getMonth()+1}/${a.getDate()}（${WD[a.getDay()]}）${d.off===0?'・今天':d.off===-1?'・昨天':''}`;
   if(d.kind==='week') return `${a.getMonth()+1}/${a.getDate()} – ${b.getMonth()+1}/${b.getDate()}${d.off===0?'・本週':d.off===-1?'・上週':''}`;
   return `${a.getFullYear()} 年 ${a.getMonth()+1} 月${d.off===0?'・本月':''}`; }
-// 每個專案固定一個顏色（照建立順序），在哪個畫面看都一樣
-function projColor(pid){ const ids=[...st.projects].sort((a,b)=>(new Date(a.created_at||0)-new Date(b.created_at||0))||String(a.id).localeCompare(String(b.id))).map(p=>p.id); const i=ids.indexOf(pid); return GRP_PAL[(i<0?0:i)%GRP_PAL.length]; }
 function dvGroups(per,by,pool){
   const m={}; pool.forEach(s=>{ const v=overlapMs(s,per); if(v<=0) return; const k=by==='cat'?(catOf(s.project_id)?.id||''):(s.project_id||''); m[k]=(m[k]||0)+v; });
   const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]); let ci=0;
@@ -1430,31 +1444,35 @@ function distMiniHTML(per,max){ const rows=dvGroups(per,'proj',st.sessions.filte
 // ---- 🏷 我的分類 ----
 function renderCats(){
   const cc=catsCfg(), mine=st.projects.filter(p=>!p.archived && isMine(p));
-  $('#view').innerHTML=`${subHeader('🏷 我的分類')}
+  $('#view').innerHTML=`${subHeader('🏷 分類與顏色')}
+    <div class="card pal-card tap" id="palGo"><div><b>🎨 色票：${esc(PALS[colCfg().pal][0])}</b><div class="meta">一鍵換整組顏色：糖果、柔和、強烈、大地、海洋</div></div><span class="pal-sw">${palColors().map(x=>`<i style="background:${x}"></i>`).join('')}</span></div>
+    <div class="h2">我的分類</div>
     <p class="hint" style="margin:0 4px 10px">分類只有你自己看得到，用來看「時間花在哪一類事情上」。共用的專案，你們可以各自分到不同分類。每個專案選一個分類，時數才不會重複計算。</p>
     <div class="card list">${cc.list.map(c=>{ const n=Object.values(cc.map).filter(x=>x===c.id).length; return `<div class="rec tap" data-cat="${c.id}"><span class="cat-dot" style="background:${c.color}"></span><div class="main"><b>${esc(c.name)}</b><div class="meta">${n} 個專案</div></div><span style="color:var(--sub)">›</span></div>`; }).join('')||'<div class="empty" style="padding:16px">還沒有分類。例如：本業、接案、學習、行政…想分幾類都可以</div>'}</div>
     <button class="btn big" id="catAdd" style="width:100%;margin-top:12px">＋ 新增分類</button>
-    ${mine.length&&cc.list.length?`<div class="h2">專案分到哪一類</div><div class="card list">${mine.map(p=>`<div class="rec tap" data-cp="${p.id}"><div class="main"><b>${esc(p.name)}</b></div>${catChip(p.id)||'<span class="hint" style="margin:0">未分類</span>'}<span style="color:var(--sub);margin-left:6px">›</span></div>`).join('')}</div>`:''}`;
+    ${mine.length?`<div class="h2">專案（點色點改顏色、點右邊改分類）</div><div class="card list">${mine.map(p=>`<div class="rec"><button class="pdot-btn" data-pcol="${p.id}" style="background:${projColor(p.id)}" aria-label="改顏色"></button><div class="main"><b>${esc(p.name)}</b></div><button class="cp-btn" data-cp="${p.id}">${catChip(p.id)||'<span class="hint" style="margin:0">未分類</span>'} <span style="color:var(--sub)">›</span></button></div>`).join('')}</div>`:''}`;
   bindSubBack();
   $('#catAdd').onclick=()=>openCatEdit(null,renderCats);
   document.querySelectorAll('[data-cat]').forEach(r=>r.onclick=()=>openCatEdit(r.dataset.cat,renderCats));
   document.querySelectorAll('[data-cp]').forEach(r=>r.onclick=()=>openCatPick(r.dataset.cp,renderCats));
+  document.querySelectorAll('[data-pcol]').forEach(r=>r.onclick=()=>openProjColor(r.dataset.pcol,renderCats));
+  $('#palGo').onclick=()=>openPalApply(renderCats);
 }
 function openCatEdit(cid,after){
   const cc=catsCfg(), cur=cid?cc.list.find(x=>x.id===cid):null, used=new Set(cc.list.map(x=>x.color));
-  let color=cur?cur.color:(CAT_PAL.find(x=>!used.has(x))||CAT_PAL[cc.list.length%CAT_PAL.length]);
+  const P=palColors(); let color=cur?cur.color:(P.find(x=>!used.has(x))||P[cc.list.length%P.length]);
   const mine=st.projects.filter(p=>!p.archived && isMine(p));
   modal(`<h3>${cur?'編輯分類':'新增分類'}</h3>
     <label class="f">名稱</label><input id="ceN" type="text" ${AC} maxlength="16" placeholder="例如：本業、接案、學習" value="${cur?esc(cur.name):''}">
-    <label class="f">顏色</label><div class="ce-pal">${CAT_PAL.map(x=>`<button class="ce-c ${x===color?'on':''}" data-cc="${x}" style="background:${x}"></button>`).join('')}</div>
+    <label class="f">顏色</label>${colorPickHTML(color)}
     ${mine.length?`<label class="f">哪些專案屬於這類（可之後再改）</label><div class="ce-ps">${mine.map(p=>{ const oc=catOf(p.id); return `<label class="fc-opt"><input type="checkbox" value="${p.id}" ${cur&&cc.map[p.id]===cur.id?'checked':''}><span>${esc(p.name)}${oc&&(!cur||oc.id!==cur.id)?`<small>目前：${esc(oc.name)}</small>`:''}</span></label>`; }).join('')}</div>`:''}
     <div class="actions">${cur?'<button class="btn ghost danger" id="ceDel">刪除</button>':''}<button class="btn ghost" id="ceX">取消</button><button class="btn" id="ceOk">儲存</button></div>`,(el,close)=>{
-    el.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{ color=b.dataset.cc; el.querySelectorAll('[data-cc]').forEach(x=>x.classList.toggle('on',x===b)); });
+    bindColorPick(el,()=>color,v=>{ color=v; });
     el.querySelector('#ceX').onclick=close;
     const dl=el.querySelector('#ceDel'); if(dl) dl.onclick=async()=>{ const c2=catsCfg(); c2.list=c2.list.filter(x=>x.id!==cid); Object.keys(c2.map).forEach(k=>{ if(c2.map[k]===cid) delete c2.map[k]; }); await saveCats(c2); close(); after&&after(); toast('已刪除分類（專案變成未分類）'); };
     el.querySelector('#ceOk').onclick=async()=>{ const name=el.querySelector('#ceN').value.trim(); if(!name) return toast('請輸入分類名稱');
       const c2=catsCfg(); if(c2.list.some(x=>x.name===name && x.id!==cid)) return toast('已經有同名的分類');
-      let id=cid; if(cur){ c2.list=c2.list.map(x=>x.id===cid?{...x,name,color}:x); } else { id='c'+Math.random().toString(36).slice(2,8); c2.list.push({id,name,color}); }
+      let id=cid; if(cur){ c2.list=c2.list.map(x=>x.id===cid?{...x,name,color,mine:x.mine||x.color!==color}:x); } else { id='c'+Math.random().toString(36).slice(2,8); c2.list.push({id,name,color}); }
       el.querySelectorAll('.ce-ps input').forEach(i=>{ if(i.checked) c2.map[i.value]=id; else if(c2.map[i.value]===id) delete c2.map[i.value]; });
       await saveCats(c2); close(); after&&after(); toast(cur?'已更新 ✓':`已新增「${name}」✓`); };
     if(!cur) setTimeout(()=>el.querySelector('#ceN').focus(),80);
@@ -1471,6 +1489,74 @@ function openCatPick(pid,after){
     el.querySelectorAll('[data-pc]').forEach(b=>b.onclick=async()=>{ const c2=catsCfg(); if(b.dataset.pc) c2.map[pid]=b.dataset.pc; else delete c2.map[pid]; await saveCats(c2); close(); after&&after(); });
   });
 }
+
+// ===================== v20：自訂顏色（色票）、不做了 =====================
+const PALS=[
+  ['預設', ['#2a9d8f','#6c7bd9','#e9a23b','#d6589f','#5aa9e6','#e76f51','#8ab17d','#9c89b8','#b08968','#4f6d7a']],
+  ['糖果', ['#ff6f91','#ffb347','#5ec8f2','#7bd389','#b388eb','#ff9cd0','#4dd4c4','#ffc93c','#8fa8ff','#f7a072']],
+  ['柔和', ['#8fb3c4','#c9a39b','#a3b18a','#d4a373','#b39dc9','#8eaaa0','#dda59b','#a5a58d','#91a7d0','#c4b07a']],
+  ['強烈', ['#e63946','#2563eb','#f59e0b','#10b981','#8b5cf6','#ec4899','#06b6d4','#65a30d','#f97316','#0f766e']],
+  ['大地', ['#8d6e63','#6d8b74','#c49a6c','#7a6c5d','#b5838d','#5f7161','#d4a276','#9c6644','#6b705c','#a68a64']],
+  ['海洋', ['#0077b6','#00a6c8','#2a9d8f','#264653','#5e60ce','#4ea8de','#3fb8af','#6930c3','#1b998b','#5390d9']]
+];
+function colCfg(){ const c=prof(me.id)?.pomo_cfg||{}; return {pal:c.pal||0, pcol:{...(c.pcol||{})}}; }
+function palColors(){ return (PALS[colCfg().pal]||PALS[0])[1]; }
+// 專案顏色：自己指定的優先；沒指定就照目前色票、依建立順序自動配
+function projColor(pid){ const cc=colCfg(); if(cc.pcol[pid]) return cc.pcol[pid];
+  const ids=[...st.projects].sort((a,b)=>(new Date(a.created_at||0)-new Date(b.created_at||0))||String(a.id).localeCompare(String(b.id))).map(p=>p.id);
+  const i=ids.indexOf(pid), P=palColors(); return P[(i<0?0:i)%P.length]; }
+function projDot(pid){ return `<span class="pdot" style="background:${projColor(pid)}"></span>`; }
+// 選顏色：上面切色票，下面點色塊，也可以自己調
+function colorPickHTML(cur){ const pi=Math.max(0,PALS.findIndex(p=>p[1].includes(cur))); const sel=pi>=0?pi:colCfg().pal;
+  return `<div class="cpk"><div class="cpk-tabs">${PALS.map((p,i)=>`<button data-pt="${i}" class="${i===sel?'on':''}">${p[0]}</button>`).join('')}</div>
+    <div class="cpk-sw">${PALS[sel][1].map(x=>`<button class="ce-c ${x===cur?'on':''}" data-cc="${x}" style="background:${x}"></button>`).join('')}</div>
+    <label class="cpk-own"><span class="ce-c own" style="background:${cur||'#999'}"></span>自己調顏色<input type="color" value="${cur||'#2a9d8f'}"></label></div>`; }
+function bindColorPick(root,get,set){ const box=root.querySelector('.cpk'); if(!box) return;
+  const redraw=i=>{ box.outerHTML; const tmp=document.createElement('div'); tmp.innerHTML=colorPickHTML(get()); const nb=tmp.firstElementChild;
+    nb.querySelectorAll('[data-pt]').forEach(b=>b.classList.toggle('on',+b.dataset.pt===i));
+    nb.querySelector('.cpk-sw').innerHTML=PALS[i][1].map(x=>`<button class="ce-c ${x===get()?'on':''}" data-cc="${x}" style="background:${x}"></button>`).join('');
+    box.replaceWith(nb); bindColorPick(root,get,set); };
+  box.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>redraw(+b.dataset.pt));
+  box.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{ set(b.dataset.cc); box.querySelectorAll('[data-cc]').forEach(x=>x.classList.toggle('on',x===b)); box.querySelector('.own').style.background=b.dataset.cc; });
+  const inp=box.querySelector('input[type=color]'); inp.oninput=()=>{ set(inp.value); box.querySelectorAll('[data-cc]').forEach(x=>x.classList.remove('on')); box.querySelector('.own').style.background=inp.value; };
+}
+function openProjColor(pid,after){ let c=projColor(pid); const had=!!colCfg().pcol[pid];
+  modal(`<h3>「${esc(projName(pid))}」的顏色</h3><p class="hint" style="margin:0 0 8px">只有你自己看得到，時間分布、今日小結都用這個顏色</p>
+    ${colorPickHTML(c)}
+    <div class="actions">${had?'<button class="btn ghost" id="pcAuto">改回自動</button>':''}<button class="btn ghost" id="pcX">取消</button><button class="btn" id="pcOk">儲存</button></div>`,(el,close)=>{
+    bindColorPick(el,()=>c,v=>{ c=v; });
+    el.querySelector('#pcX').onclick=close;
+    const au=el.querySelector('#pcAuto'); if(au) au.onclick=async()=>{ const cc=colCfg(); delete cc.pcol[pid]; await savePcfg({pcol:cc.pcol}); close(); after&&after(); };
+    el.querySelector('#pcOk').onclick=async()=>{ const cc=colCfg(); cc.pcol[pid]=c; await savePcfg({pcol:cc.pcol}); close(); after&&after(); toast('顏色已更新 ✓'); }; }); }
+function openPalApply(after){ let sel=colCfg().pal;
+  const prev=i=>PALS[i][1].map(x=>`<i style="background:${x}"></i>`).join('');
+  modal(`<h3>🎨 換一整組色票</h3><p class="hint" style="margin:0 0 10px">選一組顏色，自動配給專案和分類（只有你看得到）</p>
+    <div class="pal-list">${PALS.map((p,i)=>`<button class="pal-o ${i===sel?'on':''}" data-pl="${i}"><b>${p[0]}</b><span class="pal-sw">${prev(i)}</span></button>`).join('')}</div>
+    <label class="fc-opt" style="margin-top:10px"><input type="checkbox" id="paRe"><span>連我自己指定過的顏色也一起換掉</span></label>
+    <div class="actions"><button class="btn ghost" id="paX">取消</button><button class="btn" id="paOk">套用</button></div>`,(el,close)=>{
+    el.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{ sel=+b.dataset.pl; el.querySelectorAll('[data-pl]').forEach(x=>x.classList.toggle('on',x===b)); });
+    el.querySelector('#paX').onclick=close;
+    el.querySelector('#paOk').onclick=async()=>{ const re=el.querySelector('#paRe').checked, P=PALS[sel][1];
+      const cats=catsCfg(); cats.list=cats.list.map((c,i)=>(re||!c.mine)?{...c,color:P[i%P.length]}:c);
+      const patch={pal:sel,cats}; if(re) patch.pcol={}; await savePcfg(patch); close(); after&&after(); toast(`已換成「${PALS[sel][0]}」色票 ✓`); }; }); }
+
+// ---- 🚫 不做了（不是刪除：留下紀錄，不算完成也不算未完成）----
+function isDropped(x){ return !!(x && x.dropped_at); }
+function openDrop(kind,obj,after){ const isP=kind==='p', name=isP?obj.name:obj.title;
+  modal(`<div style="text-align:center"><div style="font-size:40px;line-height:1.2">🚫</div><h3 style="margin:6px 0 6px">「${esc(name)}」不做了？</h3>
+    <p class="hint" style="margin:0 0 10px">${isP?'專案會收到專案頁最下面的「不做了」，不再出現在打卡選單和到期提醒':'會從待辦清單移到「不做了」，不算完成、也不算沒做完'}。已經投入的時間都會保留，之後想做可以恢復。</p></div>
+    <label class="f">原因（選填，之後回顧用）</label><input id="drN" type="text" ${AC} maxlength="60" placeholder="例如：需求取消、改用別的方式、優先順序調整">
+    <div class="actions"><button class="btn ghost" id="drX">取消</button><button class="btn" id="drOk">確定不做了</button></div>`,(el,close)=>{
+    el.querySelector('#drX').onclick=close;
+    el.querySelector('#drOk').onclick=async()=>{ const note=el.querySelector('#drN').value.trim()||null, now=new Date().toISOString();
+      const row=isP?{dropped_at:now,dropped_note:note,archived:true}:{dropped_at:now,dropped_note:note};
+      let r=await sb.from(isP?'projects':'tasks').update(row).eq('id',obj.id);
+      if(r.error && /dropped/.test(String(r.error.message))){ return toast('資料庫還沒更新：請先執行一次新的 setup.sql'); }
+      if(r.error) return toast(friendlyErr(r.error));
+      close(); if(isP) await loadProjects(); else await loadTasks(); after?after():render(); toast(`已移到「不做了」，隨時可以恢復`); }; }); }
+async function undoDrop(kind,id,after){ const isP=kind==='p';
+  const r=await sb.from(isP?'projects':'tasks').update(isP?{dropped_at:null,dropped_note:null,archived:false}:{dropped_at:null,dropped_note:null}).eq('id',id);
+  if(r.error) return toast(friendlyErr(r.error)); if(isP) await loadProjects(); else await loadTasks(); after?after():render(); toast('已恢復 ✓'); }
 
 // ===================== 畫面框架 =====================
 const ICONS={
@@ -1563,7 +1649,7 @@ function todayKey(){ return workDateKey(Date.now(),userCut(me.id)); }
 function focusRaw(){ const f=prof(me.id)?.focus; return f && f.d===todayKey() ? f : null; }
 function focusItems(){ const f=focusRaw(); if(!f) return []; const pd=new Set(f.pd||[]);
   return (f.ids||[]).map(id=>{ if(String(id).startsWith('p:')){ const p=projOf(id.slice(2)); if(!p||p.archived) return null; return {k:id,pid:p.id,tid:null,title:p.name,sub:'整個專案',done:pd.has(p.id)}; }
-    const t=taskOf(id); if(!t) return null; return {k:id,pid:t.project_id,tid:t.id,title:t.title,sub:projName(t.project_id),done:myChecked(t)}; }).filter(Boolean); }
+    const t=taskOf(id); if(!t||t.dropped_at) return null; return {k:id,pid:t.project_id,tid:t.id,title:t.title,sub:projName(t.project_id),done:myChecked(t)}; }).filter(Boolean); }
 function focusIds(){ return focusItems().filter(x=>x.tid).map(x=>x.tid); }
 function myFocusProjects(){ return st.projects.filter(p=>!p.archived && isMine(p)); }
 async function saveFocus(f){ const p=prof(me.id); if(p) p.focus=f; const r=await W({t:'profiles',k:'update',row:{focus:f},m:{id:me.id}}); if(r.error) toast(friendlyErr(r.error)); }
@@ -2731,22 +2817,23 @@ function openImportModal(p){
 
 // ===================== 專案列表 =====================
 function renderProjects(){
-  const act=scoped(st.projects.filter(p=>!p.archived)), fin=scoped(st.projects.filter(isProjDone)).sort((a,b)=>new Date(b.done_at)-new Date(a.done_at)), arc=scoped(st.projects.filter(p=>p.archived && !isProjDone(p)));
+  const act=scoped(st.projects.filter(p=>!p.archived)), fin=scoped(st.projects.filter(p=>isProjDone(p)&&!isDropped(p))).sort((a,b)=>new Date(b.done_at)-new Date(a.done_at)), drp=scoped(st.projects.filter(isDropped)), arc=scoped(st.projects.filter(p=>p.archived && !isProjDone(p) && !isDropped(p)));
   const item=p=>{ const ts=st.tasks.filter(t=>t.project_id===p.id), dn=ts.filter(isDone).length;
     const pms=tmPool().filter(s=>s.project_id===p.id).reduce((a,s)=>a+weightedDur(s),0);
-    return `<div class="rec tap" data-pid="${p.id}"><div class="main"><div class="row" style="gap:8px;justify-content:space-between"><b>${esc(p.name)}${catChip(p.id)}</b>${isProjDone(p)?`<span class="tag gray">🏁 ${fmtDM(new Date(p.done_at))} 完成</span>`:p.archived?'':dueBadge(projDeadline(p))}</div>
+    return `<div class="rec tap" data-pid="${p.id}"><div class="main"><div class="row" style="gap:8px;justify-content:space-between"><b>${projDot(p.id)}${esc(p.name)}${catChip(p.id)}</b>${isDropped(p)?`<span class="tag gray">🚫 不做了</span>`:isProjDone(p)?`<span class="tag gray">🏁 ${fmtDM(new Date(p.done_at))} 完成</span>`:p.archived?'':dueBadge(projDeadline(p))}</div>
     <div class="meta" style="white-space:normal;margin-top:3px">${projAssignees(p).length?chipsFor(projPeople(p)):'<span class="chip" style="--c:var(--sub)">兩人共用</span>'}
       ${KINDS.filter(([f])=>p[f]>0).map(([f,,,l])=>`<span class="tag">${l} ${+p[f]} 小時</span>`).join('')}${ts.length?`<span class="tag gray">任務 ${dn}/${ts.length}</span>`:''}${timeChip('p',p.id,pms)}</div></div>
     <span style="color:var(--sub)">›</span></div>`; };
   $('#view').innerHTML=`<div class="row" style="justify-content:space-between;margin:0 4px 10px">${scopeToggle()}<span class="row" style="gap:6px"><button class="btn sm ghost" id="impP">📥 匯入</button><button class="btn sm" id="addP">＋ 新增專案</button></span></div>
     ${act.length?`<div class="card list proj-list">${act.map(item).join('')}</div>`:`<div class="card empty">${st.scope==='mine'?'沒有指派給你的專案，可切到「總覽」看全部':'還沒有專案'}</div>`}
     ${fin.length?`<div class="hist-bar tap" id="tglFin"><span>🏁 已完成（${fin.length}）</span><span>${st.showFin?'收起 ▲':'展開 ▼'}</span></div>${st.showFin?`<div class="card list proj-list" style="opacity:.85">${fin.map(item).join('')}</div>`:''}`:''}
+    ${drp.length?`<div class="hist-bar tap" id="tglDropP"><span>🚫 不做了（${drp.length}）</span><span>${st.showDropP?'收起 ▲':'展開 ▼'}</span></div>${st.showDropP?`<div class="card list proj-list" style="opacity:.8">${drp.map(item).join('')}</div>`:''}`:''}
     ${arc.length?`<div class="h2">已封存</div><div class="card list proj-list" style="opacity:.7">${arc.map(item).join('')}</div>`:''}`;
   bindScope(); bindTimeChips($('#view'));
   $('#addP').onclick=()=>openProjectModal(null);
   $('#impP').onclick=openProjectImportModal;
   document.querySelectorAll('[data-pid]').forEach(el=>el.onclick=()=>{ st.projView=el.dataset.pid; render(); window.scrollTo(0,0); });
-  { const tf=$('#tglFin'); if(tf) tf.onclick=()=>{ st.showFin=!st.showFin; render(); }; }
+  { const tf=$('#tglFin'); if(tf) tf.onclick=()=>{ st.showFin=!st.showFin; render(); }; const td=$('#tglDropP'); if(td) td.onclick=()=>{ st.showDropP=!st.showDropP; render(); }; }
 }
 
 // ===================== 專案詳細頁 =====================
@@ -2793,16 +2880,18 @@ function renderProjectDetail(){
     <div class="row" style="justify-content:space-between;margin:0 0 10px"><button class="btn sm ghost" id="back">‹ 專案</button><button class="btn sm ghost" id="editP">編輯專案</button></div>
     <div class="pd-grid"><div class="pd-a">
     <div class="card">
-      <div class="proj-head"><span class="proj-name" style="font-size:18px">${esc(p.name)}${isProjDone(p)?` <span class="tag gray">🏁 ${fmtDM(new Date(p.done_at))} 完成</span>`:p.archived?' <span class="tag gray">已封存</span>':''}</span></div>
+      <div class="proj-head"><span class="proj-name" style="font-size:18px">${esc(p.name)}${isDropped(p)?' <span class="tag gray">🚫 不做了</span>':isProjDone(p)?` <span class="tag gray">🏁 ${fmtDM(new Date(p.done_at))} 完成</span>`:p.archived?' <span class="tag gray">已封存</span>':''}</span></div>
       <div class="kv"><span>負責人</span><span>${projAssignees(p).length?chipsFor(projPeople(p)):'兩人共用'}</span></div>
       <div class="kv"><span>期限</span><span>${dl?(p.archived?fmtFullM(dl):`${fmtFullM(dl)}<br>${dueBadge(dl)} <a href="#" id="remP" class="lnk">⏰ 提醒我</a>`):'未設定'}</span></div>
       <div class="kv tap" data-tm="p:${p.id}"><span>累計投入</span><span>${(()=>{ const ms=tmPool().filter(x=>x.project_id===p.id).reduce((t,x)=>t+weightedDur(x),0); return ms?`<span class="tm-chip">${CLOCK_SVG}${hm(ms)}</span>`:'<span class="hint" style="margin:0">還沒有紀錄</span>'; })()}</span></div>
+      <div class="kv tap" id="pCol"><span>我的顏色</span><span>${projDot(p.id)} <span class="lnk">更改 ›</span></span></div>
       <div class="kv tap" id="pCat"><span>我的分類</span><span>${catChip(p.id)||'<span class="hint" style="margin:0">未分類</span>'} <span class="lnk">${catOf(p.id)?'更改':'設定'} ›</span></span></div>
       <div class="kv"><span>我的計時設定</span><span>${ov?'本專案自訂':'跟隨我的預設'} <a href="#" id="cutP" class="lnk">修改</a></span></div>
       <div class="hint" style="margin-top:0">${cutText(myCut)}</div>
       ${goalBlock(p)}
-      ${isProjDone(p)?`<button class="btn ghost" id="pReopen" style="width:100%;margin-top:12px">↺ 重新開啟這個專案</button>`
-        :p.archived?'':`<button class="btn ${ts.length&&ts.every(isDone)?'':'ghost'}" id="pFinish" style="width:100%;margin-top:12px">🏁 專案完成</button>${ts.length&&ts.every(isDone)?'<div class="hint" style="text-align:center;margin:6px 0 0">子任務都完成了，要把專案收起來嗎？</div>':''}`}
+      ${isDropped(p)?`<div class="drop-note">🚫 ${fmtDM(new Date(p.dropped_at))} 決定不做了${p.dropped_note?`：${esc(p.dropped_note)}`:''}</div><button class="btn ghost" id="pUndrop" style="width:100%;margin-top:10px">↺ 恢復這個專案</button>`
+        :isProjDone(p)?`<button class="btn ghost" id="pReopen" style="width:100%;margin-top:12px">↺ 重新開啟這個專案</button>`
+        :p.archived?'':`<button class="btn ${ts.length&&ts.every(isDone)?'':'ghost'}" id="pFinish" style="width:100%;margin-top:12px">🏁 專案完成</button>${ts.length&&ts.every(isDone)?'<div class="hint" style="text-align:center;margin:6px 0 0">子任務都完成了，要把專案收起來嗎？</div>':''}<div style="text-align:center;margin-top:10px"><a href="#" class="lnk" id="pDrop" style="color:var(--sub)">🚫 這個專案不做了</a></div>`}
     </div>
     </div><div class="pd-b">
     <div class="h2">子任務（${done.length}/${ts.length} 完成）</div>
@@ -2816,6 +2905,7 @@ function renderProjectDetail(){
     </div>
     ${todo.length>1?`<div class="row" style="justify-content:space-between;margin:0 4px 6px"><span class="hint" style="margin:0">按住 ⋮⋮ 拖曳可調整順序</span><a href="#" class="lnk" id="sortDue">依期限排序</a></div>`:''}
     <div class="card list" id="todoList">${todo.map(t=>taskRowHTML(t,todo.length>1)).join('')||'<div class="empty" style="padding:14px">沒有進行中的任務</div>'}</div>
+    ${(()=>{ const dr=(st.dropT||[]).filter(t=>t.project_id===p.id); return dr.length?`<div class="hist-bar tap" id="tglDrop"><span>🚫 不做了（${dr.length}）</span><span>${st.showDrop?'收起 ▲':'展開 ▼'}</span></div>${st.showDrop?`<div class="card list drop-list">${dr.map(t=>`<div class="rec"><div class="main"><b>${esc(t.title)}</b><div class="meta">${fmtDM(new Date(t.dropped_at))} 決定不做${t.dropped_note?`・${esc(t.dropped_note)}`:''}</div></div>${timeChip('t',t.id,tmPool().filter(x=>x.task_id===t.id).reduce((a,x)=>a+weightedDur(x),0))}<button class="btn sm ghost" data-undrop="${t.id}">恢復</button></div>`).join('')}</div>`:''}`:''; })()}
     ${done.length?`<div class="h2"><a href="#" id="tglDone" class="lnk">${st.showDone?'隱藏':'顯示'}已完成（${done.length}）</a></div>${st.showDone?`<div class="card list" style="opacity:.75">${done.map(taskRowHTML).join('')}</div>`:''}`:''}
     </div></div>
     <p class="hint" style="text-align:center">勾選方框＝我完成了；多位負責人需全部勾選才算完成<br>點任務文字可修改、設定提醒或刪除</p>`;
@@ -2825,7 +2915,10 @@ function renderProjectDetail(){
   $('#back').onclick=()=>{ st.projView=null; render(); };
   document.addEventListener('visibilitychange',function h(){ if(!$('#newT')){ document.removeEventListener('visibilitychange',h); return; } if(document.hidden && st._autoT) st._autoT(); });
   $('#editP').onclick=()=>openProjectModal(p);
-  bindTimeChips($('#view')); { const pc=$('#pCat'); if(pc) pc.onclick=()=>openCatPick(p.id,renderProjectDetail); }
+  bindTimeChips($('#view')); { const pc=$('#pCat'); if(pc) pc.onclick=()=>openCatPick(p.id,renderProjectDetail); const pl=$('#pCol'); if(pl) pl.onclick=()=>openProjColor(p.id,renderProjectDetail);
+    const pd=$('#pDrop'); if(pd) pd.onclick=e=>{ e.preventDefault(); openDrop('p',p); }; const pu=$('#pUndrop'); if(pu) pu.onclick=()=>undoDrop('p',p.id);
+    document.querySelectorAll('[data-undrop]').forEach(b=>b.onclick=()=>undoDrop('t',b.dataset.undrop,renderProjectDetail));
+    const tg=$('#tglDrop'); if(tg) tg.onclick=()=>{ st.showDrop=!st.showDrop; renderProjectDetail(); }; }
   { const f=$('#pFinish'); if(f) f.onclick=()=>finishProject(p); const ro=$('#pReopen'); if(ro) ro.onclick=()=>reopenProject(p); }
   $('#cutP').onclick=e=>{ e.preventDefault(); openCutModal(p); };
   const rp=$('#remP'); if(rp) rp.onclick=e=>{ e.preventDefault(); openRemindModal(`${p.name} 專案期限`, dl, 'Work Together'); };
@@ -3074,7 +3167,7 @@ function renderMe(){
       ${meItem('goRec','📋','打卡紀錄','查詢、補登、修改')}
       ${meItem('goExp','📤','匯出成果','Excel、長條圖、時段圖')}
       ${meItem('goRv','📅','上週回顧','上週的成果整理')}
-      ${meItem('goCats','🏷','我的分類',catsCfg().list.length?catsCfg().list.map(c=>c.name).join('、'):'自己訂分類，看時間花在哪一類')}
+      ${meItem('goCats','🏷','分類與顏色',catsCfg().list.length?catsCfg().list.map(c=>c.name).join('、'):'自己訂分類，看時間花在哪一類')}
       ${meItem('goTrash','🗑️','垃圾桶',trashN?`${trashN} 個項目・30 天後自動清除`:'刪除的東西會在這裡保留 30 天')}</div>
     </div><div class="s2"><div class="h2">設定</div><div class="card list">
       ${meItem('goName','✏️','顯示名稱',esc(nameOf(me.id)))}
@@ -3105,7 +3198,7 @@ function renderMe(){
   }));
   on('goRem',openRemindHoursModal);
   on('goPomo',()=>{ st.meView='pomo'; render(); window.scrollTo(0,0); });
-  on('goAbout',()=>modal(`<h3>關於 Work Together</h3><p class="hint" style="font-size:14px">版本 v19.2（2026/12）<br>兩個人一起工作、互相加油的小工具。</p>
+  on('goAbout',()=>modal(`<h3>關於 Work Together</h3><p class="hint" style="font-size:14px">版本 v20（2026/12）<br>兩個人一起工作、互相加油的小工具。</p>
     <p class="hint" style="font-size:13px">提醒音效「小段旋律」「連續長音」使用 FluidR3_GM 音色庫的樂器錄音（Frank Wen 製作），經 gleitz/midi-js-soundfonts 轉成網頁可用的格式。</p><div class="actions"><button class="btn" id="abX">知道了</button></div>`,(el,close)=>{ el.querySelector('#abX').onclick=close; }));
   on('goTheme',()=>{ const cur=themeMode();
     modal(`<h3>外觀</h3><div class="pm-grid" style="grid-template-columns:repeat(3,1fr)">${[['auto','🔄 跟隨手機'],['light','☀️ 淺色'],['dark','🌙 深色']].map(([k,l])=>`<button class="dq-b ${k===cur?'on':''}" data-th="${k}" style="padding:12px 6px">${l}</button>`).join('')}</div>
@@ -3418,8 +3511,10 @@ function openTaskModal(t){
     <label class="f">負責人（可複選；勾兩人＝兩人都要完成）</label>${assigneePicker('tA',taskAssignees(t))}
     <label class="f">到期時間（選填）</label><input id="tD" type="datetime-local" ${AC} value="${toInputM(due)}">${dueQuickHTML('tD')}
     ${due?`<button class="btn ghost" id="tRem" style="width:100%;margin-top:10px">⏰ 加到行事曆提醒</button>`:''}
-    <div class="actions"><button class="btn danger-ghost" id="tDel">刪除</button><button class="btn" id="tS">儲存</button></div>`,(el,close)=>{
+    <div class="actions"><button class="btn danger-ghost" id="tDel">刪除</button><button class="btn ghost" id="tDrop">不做了</button><button class="btn" id="tS">儲存</button></div>
+    <p class="hint" style="margin:8px 0 0;text-align:center">「不做了」會留下紀錄和時數；「刪除」是打錯了、整個拿掉</p>`,(el,close)=>{
     bindDueQuick(el);
+    el.querySelector('#tDrop').onclick=()=>{ close(); openDrop('t',t); };
     el.querySelector('#tS').onclick=async()=>{ const title=el.querySelector('#tN').value.trim(); if(!title) return toast('請輸入任務名稱');
       const assignees=pickedOf(el,'tA'), dv=el.querySelector('#tD').value;
       const t2={...t,assignees}; const done=assignees.length?assignees.every(u=>doneBy(t2,u)):!!t.done;
